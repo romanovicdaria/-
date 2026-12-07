@@ -31,10 +31,8 @@
   var screenGame = document.getElementById('screen-game');
   var setupSummary = document.getElementById('setup-summary');
   var setupErr = document.getElementById('setup-err');
-
   var btnLaunch = document.getElementById('btn-launch');
   var btnBack = document.getElementById('btn-back');
-
   var container = document.getElementById('scene-3d');
   var sThrust = document.getElementById('s-thrust');
   var sYaw = document.getElementById('s-yaw');
@@ -42,13 +40,11 @@
   var vThrust = document.getElementById('v-thrust');
   var vYaw = document.getElementById('v-yaw');
   var vPitch = document.getElementById('v-pitch');
-
   var btnAim = document.getElementById('btn-aim');
   var btnStep = document.getElementById('btn-step');
   var btnBrake = document.getElementById('btn-brake');
   var btnReset = document.getElementById('btn-reset');
   var btnCam = document.getElementById('btn-cam');
-
   var hudStep = document.getElementById('hud-step');
   var hudDist = document.getElementById('hud-dist');
   var hudSpeed = document.getElementById('hud-speed');
