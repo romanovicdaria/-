@@ -84,8 +84,14 @@
   var flameMesh, previewLine, trailLine, thrustArrow;
 
   var camOrbit = {
-    target: null, theta: -2.4, phi: 1.15, radius: 85,
-    dragging: false, lastX: 0, lastY: 0, pinchDist: 0
+    target: null,
+    theta: -2.4,
+    phi: 1.15,
+    radius: 85,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    pinchDist: 0
   };
 
   // === РЕНДЕР КАРТОЧЕК ВЫБОРА ===
@@ -292,8 +298,9 @@
 
     var panelGeo = new THREE.BoxGeometry(28 * sc, 0.5, 8 * sc);
     var offsets = [[0, 0, 16 * sc], [0, 0, -16 * sc]];
-    if (selectedStation.id === 'mir') offsets.push([0, 16 * sc, 0], [0, -16 * sc, 0]);
-    else if (selectedStation.id === 'gateway') {
+    if (selectedStation.id === 'mir') {
+      offsets.push([0, 16 * sc, 0], [0, -16 * sc, 0]);
+    } else if (selectedStation.id === 'gateway') {
       var ring = new THREE.Mesh(new THREE.TorusGeometry(9 * sc, 0.8 * sc, 8, 24), darkMat);
       ring.rotation.y = Math.PI / 2;
       stationGroup.add(ring);
