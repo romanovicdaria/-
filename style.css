@@ -19,8 +19,6 @@ html, body {
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 #app {
@@ -70,9 +68,7 @@ header h1 {
   gap: 8px;
   margin-bottom: 10px;
 }
-.panel-head h2 {
-  margin: 0;
-}
+.panel-head h2 { margin: 0; }
 
 .aim-btn {
   flex: none;
@@ -83,6 +79,7 @@ header h1 {
   border: 1px solid rgba(77, 166, 255, 0.45);
   color: var(--accent);
   border-radius: 8px;
+  cursor: pointer;
 }
 
 .select-grid {
@@ -175,6 +172,7 @@ header h1 {
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
+  cursor: pointer;
 }
 
 .mission-info {
@@ -219,6 +217,7 @@ header h1 {
   color: var(--text);
   border-radius: 8px;
   flex: none;
+  cursor: pointer;
 }
 
 .hud {
