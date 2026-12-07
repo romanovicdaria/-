@@ -2,68 +2,100 @@
   'use strict';
 
   // ============================================================
-  //  1. КОРАБЛИ, 2. СТАНЦИИ, 3. МИССИИ
+  //  1. КОРАБЛИ (4 ВАРИАНТА)
   // ============================================================
   var SHIPS = [
     {
       id: 'soyuz',
-      name: '«Союз»',
-      desc: 'Надёжный транспортный корабль. Базовый расход топлива.',
+      name: '«Союз МС»',
+      desc: 'Сбалансированный транспортный корабль. Стандартная тяга и расход.',
       color: 0xa3e2b3,
-      fuelMult: 0.8
+      fuelMult: 0.8,
+      thrustEfficiency: 1.0,
+      bonusFuel: 0
     },
     {
       id: 'dragon',
       name: 'Crew Dragon',
-      desc: 'Экономичные двигатели (-15% расхода топлива на импульс).',
+      desc: 'Маневренный аппарат с экономичными двигателями (-15% расхода топлива).',
       color: 0xffffff,
-      fuelMult: 0.68
+      fuelMult: 0.68,
+      thrustEfficiency: 1.05,
+      bonusFuel: 0
     },
     {
       id: 'orion',
-      name: '«Орион»',
-      desc: 'Увеличенный топливный отсек (+15 ед. топлива на старте).',
+      name: '«Орион» (Orion)',
+      desc: 'Тяжёлый корабль дальнего космоса (+20 ед. топлива, масса снижает тягу на 10%).',
       color: 0xd4af37,
       fuelMult: 0.85,
-      bonusFuel: 15
+      thrustEfficiency: 0.9,
+      bonusFuel: 20
+    },
+    {
+      id: 'progress',
+      name: 'Грузовой «Прогресс»',
+      desc: 'Высокая инерция (-25% к эффективности импульса). Тормозите заранее!',
+      color: 0x94a3b8,
+      fuelMult: 0.75,
+      thrustEfficiency: 0.75,
+      bonusFuel: 10
     }
   ];
 
+  // ============================================================
+  //  2. ОРБИТАЛЬНЫЕ СТАНЦИИ (4 ВАРИАНТА)
+  // ============================================================
   var STATIONS = [
     {
       id: 'iss',
-      name: 'МКС-стиль',
-      desc: 'Крупная многомодульная станция с широкими солнечными батареями.',
+      name: 'МКС',
+      desc: 'Крупный комплекс с широкими батареями. Хороший обзор порта.',
       scale: 1.0,
-      color: 0xffb84d
+      color: 0xffb84d,
+      dockBonus: 0
     },
     {
       id: 'mir',
       name: 'Станция «Мир»',
-      desc: 'Крестообразная компоновка с четырьмя панелями.',
+      desc: 'Крестообразный комплекс с четырьмя блоками солнечных панелей.',
       scale: 0.85,
-      color: 0xd6e6ff
+      color: 0xd6e6ff,
+      dockBonus: -2
     },
     {
-      id: 'soyuz',
+      id: 'gateway',
+      name: 'Лунная Gateway',
+      desc: 'Компактный окололунный форпост. Уменьшенный радиус захвата (-5 м).',
+      scale: 0.7,
+      color: 0x7dd3fc,
+      dockBonus: -5
+    },
+    {
+      id: 'zarya',
       name: 'Блок «Заря»',
-      desc: 'Компактный орбитальный модуль для точного наведения.',
+      desc: 'Одиночный базовый модуль. Отлично подходит для тренировки.',
       scale: 0.75,
-      color: 0xa3e2b3
+      color: 0xa3e2b3,
+      dockBonus: 2
     }
   ];
 
+  // ============================================================
+  //  3. МИССИИ (4 ВАРИАНТА)
+  // ============================================================
   var MISSIONS = [
     {
       id: 'free',
-      name: 'Свободный полёт',
-      desc: 'Базовый подход. Макс. скорость стыковки: 18 м/с. Топливо: 100.',
+      name: 'Штатная стыковка',
+      desc: 'Спокойное сближение. Макс. скорость: 18 м/с. Топливо: 100.',
       start: { x: -160, y: 20, z: 30 },
       fuel: 100,
       dockR: 28,
       maxSpeed: 18,
       debris: 12,
-      asteroids: 5
+      asteroids: 5,
+      spinEmergency: false
     },
     {
       id: 'rbar',
@@ -74,18 +106,32 @@
       dockR: 25,
       maxSpeed: 15,
       debris: 15,
-      asteroids: 6
+      asteroids: 6,
+      spinEmergency: false
     },
     {
       id: 'vbartight',
-      name: 'Сложная орбита',
-      desc: 'Дальний старт и плотный мусор. Макс. скорость: 12 м/с. Топливо: 90.',
+      name: 'Сквозь пояс обломков',
+      desc: 'Дальний старт среди астероидов. Макс. скорость: 12 м/с. Топливо: 90.',
       start: { x: -200, y: -50, z: 80 },
       fuel: 90,
-      dockR: 22,
+      dockR: 24,
       maxSpeed: 12,
-      debris: 20,
-      asteroids: 8
+      debris: 22,
+      asteroids: 9,
+      spinEmergency: false
+    },
+    {
+      id: 'emergency',
+      name: 'Аварийная стабилизация',
+      desc: 'Станция вращается из-за сбоя! Заходите строго со стороны порта (≤14 м/с).',
+      start: { x: -150, y: 40, z: -30 },
+      fuel: 110,
+      dockR: 26,
+      maxSpeed: 14,
+      debris: 10,
+      asteroids: 4,
+      spinEmergency: true
     }
   ];
 
@@ -147,13 +193,14 @@
     stationPos: null,
     fuel: 100,
     maxFuel: 100,
+    effectiveDockR: 28,
     minDist: Infinity,
     hazards: [],
     trailPoints: []
   };
 
   var scene, camera, renderer;
-  var stationGroup, shipGroup, hazardsGroup;
+  var stationGroup, dockPortMesh, shipGroup, hazardsGroup;
   var flameMesh, previewLine, trailLine, thrustArrow;
 
   var camOrbit = {
@@ -202,9 +249,14 @@
       renderSelectionCards();
     });
 
+    var totalFuel = selectedMission.fuel + (selectedShip.bonusFuel || 0);
+    var dockRadius = Math.max(14, selectedMission.dockR + (selectedStation.dockBonus || 0));
+
     setupSummary.innerHTML =
-      'Выбрано: <b>' + selectedShip.name + '</b> → <b>' +
-      selectedStation.name + '</b> • Миссия: <b>' + selectedMission.name + '</b>';
+      'Экспедиция: <b>' + selectedShip.name + '</b> → <b>' + selectedStation.name +
+      '</b> • Миссия: <b>' + selectedMission.name + '</b><br>' +
+      'Запас топлива: <b>' + totalFuel + '</b> • Радиус захвата: <b>' + dockRadius +
+      ' м</b> • Лимит скорости: <b>' + selectedMission.maxSpeed + ' м/с</b>';
   }
 
   // ============================================================
@@ -268,97 +320,96 @@
     var rimLight = new THREE.DirectionalLight(0x4da6ff, 0.8);
     rimLight.position.set(-200, -100, -150);
     scene.add(rimLight);
-
-    var starGeom = new THREE.BufferGeometry();
-    var starVerts = [];
-    for (var i = 0; i < 1200; i++) {
-      starVerts.push(
+var starGeom = new THREE.BufferGeometry();
+var starVerts = [];
+for (var i = 0; i < 1200; i++) {
+    starVerts.push(
         (Math.random() - 0.5) * 1400,
         (Math.random() - 0.5) * 1400,
         (Math.random() - 0.5) * 1400
-      );
-    }
-    starGeom.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
-    scene.add(new THREE.Points(starGeom, new THREE.PointsMaterial({ color: 0xffffff, size: 1.8, transparent: true, opacity: 0.85 })));
+    );
+}
+starGeom.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
+scene.add(new THREE.Points(starGeom, new THREE.PointsMaterial({ color: 0xffffff, size: 1.8, transparent: true, opacity: 0.85 })));
 
-    var gridHelper = new THREE.GridHelper(600, 30, 0x22304a, 0x11192b);
-    gridHelper.position.y = -80;
-    scene.add(gridHelper);
+var gridHelper = new THREE.GridHelper(600, 30, 0x22304a, 0x11192b);
+gridHelper.position.y = -80;
+scene.add(gridHelper);
 
-    stationGroup = new THREE.Group();
-    shipGroup = new THREE.Group();
-    hazardsGroup = new THREE.Group();
-    scene.add(stationGroup);
-    scene.add(shipGroup);
-    scene.add(hazardsGroup);
+stationGroup = new THREE.Group();
+shipGroup = new THREE.Group();
+hazardsGroup = new THREE.Group();
+scene.add(stationGroup);
+scene.add(shipGroup);
+scene.add(hazardsGroup);
 
-    setupCameraControls();
-    renderLoop();
-  }
+setupCameraControls();
+renderLoop();
+}
 
-  function setupCameraControls() {
+function setupCameraControls() {
     var dom = renderer.domElement;
 
     dom.addEventListener('mousedown', function (e) {
-      camOrbit.dragging = true;
-      camOrbit.lastX = e.clientX;
-      camOrbit.lastY = e.clientY;
+        camOrbit.dragging = true;
+        camOrbit.lastX = e.clientX;
+        camOrbit.lastY = e.clientY;
     });
 
     window.addEventListener('mousemove', function (e) {
-      if (!camOrbit.dragging) return;
-      var dx = e.clientX - camOrbit.lastX;
-      var dy = e.clientY - camOrbit.lastY;
-      camOrbit.lastX = e.clientX;
-      camOrbit.lastY = e.clientY;
-      camOrbit.theta += dx * 0.008;
-      camOrbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camOrbit.phi - dy * 0.008));
+        if (!camOrbit.dragging) return;
+        var dx = e.clientX - camOrbit.lastX;
+        var dy = e.clientY - camOrbit.lastY;
+        camOrbit.lastX = e.clientX;
+        camOrbit.lastY = e.clientY;
+        camOrbit.theta += dx * 0.008;
+        camOrbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camOrbit.phi - dy * 0.008));
     });
 
     window.addEventListener('mouseup', function () {
-      camOrbit.dragging = false;
+        camOrbit.dragging = false;
     });
 
     dom.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      camOrbit.radius = Math.max(25, Math.min(450, camOrbit.radius + e.deltaY * 0.08));
+        e.preventDefault();
+        camOrbit.radius = Math.max(25, Math.min(450, camOrbit.radius + e.deltaY * 0.08));
     }, { passive: false });
 
     dom.addEventListener('touchstart', function (e) {
-if (e.touches.length === 1) {
-    camOrbit.dragging = true;
-    camOrbit.lastX = e.touches[0].clientX;
-    camOrbit.lastY = e.touches[0].clientY;
-} else if (e.touches.length === 2) {
-    camOrbit.dragging = false;
-    var dx = e.touches[0].clientX - e.touches[1].clientX;
-    var dy = e.touches[0].clientY - e.touches[1].clientY;
-    camOrbit.pinchDist = Math.sqrt(dx * dx + dy * dy);
-}
-}, { passive: true });
+        if (e.touches.length === 1) {
+            camOrbit.dragging = true;
+            camOrbit.lastX = e.touches[0].clientX;
+            camOrbit.lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+            camOrbit.dragging = false;
+            var dx = e.touches[0].clientX - e.touches[1].clientX;
+            var dy = e.touches[0].clientY - e.touches[1].clientY;
+            camOrbit.pinchDist = Math.sqrt(dx * dx + dy * dy);
+        }
+    }, { passive: true });
 
-dom.addEventListener('touchmove', function (e) {
-    if (e.touches.length === 1 && camOrbit.dragging) {
-        var dx = e.touches[0].clientX - camOrbit.lastX;
-        var dy = e.touches[0].clientY - camOrbit.lastY;
-        camOrbit.lastX = e.touches[0].clientX;
-        camOrbit.lastY = e.touches[0].clientY;
-        camOrbit.theta += dx * 0.01;
-        camOrbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camOrbit.phi - dy * 0.01));
-    } else if (e.touches.length === 2 && camOrbit.pinchDist > 0) {
-        var dx2 = e.touches[0].clientX - e.touches[1].clientX;
-        var dy2 = e.touches[0].clientY - e.touches[1].clientY;
-        var newDist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
-        var diff = camOrbit.pinchDist - newDist;
-        camOrbit.pinchDist = newDist;
-        camOrbit.radius = Math.max(25, Math.min(450, camOrbit.radius + diff * 0.35));
-    }
-}, { passive: true });
+    dom.addEventListener('touchmove', function (e) {
+        if (e.touches.length === 1 && camOrbit.dragging) {
+            var dx = e.touches[0].clientX - camOrbit.lastX;
+            var dy = e.touches[0].clientY - camOrbit.lastY;
+            camOrbit.lastX = e.touches[0].clientX;
+            camOrbit.lastY = e.touches[0].clientY;
+            camOrbit.theta += dx * 0.01;
+            camOrbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camOrbit.phi - dy * 0.01));
+        } else if (e.touches.length === 2 && camOrbit.pinchDist > 0) {
+            var dx2 = e.touches[0].clientX - e.touches[1].clientX;
+            var dy2 = e.touches[0].clientY - e.touches[1].clientY;
+            var newDist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+            var diff = camOrbit.pinchDist - newDist;
+            camOrbit.pinchDist = newDist;
+            camOrbit.radius = Math.max(25, Math.min(450, camOrbit.radius + diff * 0.35));
+        }
+    }, { passive: true });
 
-dom.addEventListener('touchend', function () {
-    camOrbit.dragging = false;
-    camOrbit.pinchDist = 0;
-});
+    dom.addEventListener('touchend', function () {
+        camOrbit.dragging = false;
+        camOrbit.pinchDist = 0;
+    });
 }
 
 function applyCameraTransform() {
@@ -388,6 +439,8 @@ function buildStationModel() {
     while (stationGroup.children.length > 0) {
         stationGroup.remove(stationGroup.children[0]);
     }
+    stationGroup.rotation.set(0, 0, 0);
+
     var sc = selectedStation.scale;
     var bodyMat = new THREE.MeshStandardMaterial({ color: selectedStation.color, metalness: 0.5, roughness: 0.3 });
     var darkMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.4 });
@@ -405,6 +458,11 @@ function buildStationModel() {
     var offsets = [[0, 0, 16 * sc], [0, 0, -16 * sc]];
     if (selectedStation.id === 'mir') {
         offsets.push([0, 16 * sc, 0], [0, -16 * sc, 0]);
+    } else if (selectedStation.id === 'gateway') {
+        // Кольцевой ферменный элемент для Gateway
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(9 * sc, 0.8 * sc, 8, 24), darkMat);
+        ring.rotation.y = Math.PI / 2;
+        stationGroup.add(ring);
     }
     offsets.forEach(function (pos) {
         var p = new THREE.Mesh(panelGeo, panelMat);
@@ -412,15 +470,17 @@ function buildStationModel() {
         stationGroup.add(p);
     });
 
-    var port = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.5 * sc, 3 * sc, 4 * sc, 12),
+    // Стыковочный узел
+    dockPortMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.8 * sc, 3.4 * sc, 5 * sc, 14),
         new THREE.MeshBasicMaterial({ color: 0x4cd964 })
     );
-    port.rotation.z = Math.PI / 2;
-    port.position.x = -14 * sc;
-    stationGroup.add(port);
+    dockPortMesh.rotation.z = Math.PI / 2;
+    dockPortMesh.position.x = -14 * sc;
+    stationGroup.add(dockPortMesh);
 
-    var zoneGeo = new THREE.SphereGeometry(selectedMission.dockR, 24, 16);
+    // Сфера зоны захвата
+    var zoneGeo = new THREE.SphereGeometry(state.effectiveDockR, 24, 16);
     var zoneMat = new THREE.MeshBasicMaterial({
         color: 0x4cd964,
         wireframe: true,
@@ -434,6 +494,7 @@ function buildShipModel() {
     while (shipGroup.children.length > 0) {
         shipGroup.remove(shipGroup.children[0]);
     }
+
     var hullMat = new THREE.MeshStandardMaterial({ color: selectedShip.color, metalness: 0.4, roughness: 0.35 });
     var engineMat = new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.8, roughness: 0.3 });
 
@@ -446,6 +507,18 @@ function buildShipModel() {
     body.rotation.z = -Math.PI / 2;
     body.position.x = -1.5;
     shipGroup.add(body);
+
+    // Для «Прогресса» добавляем грузовой отсек и солнечные крылья
+    if (selectedShip.id === 'progress') {
+        var cargo = new THREE.Mesh(new THREE.SphereGeometry(3.5, 16, 12), hullMat);
+        cargo.position.x = 2.5;
+        shipGroup.add(cargo);
+
+        var wingMat = new THREE.MeshStandardMaterial({ color: 0x1e40af, metalness: 0.7, roughness: 0.3 });
+        var wing = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.3, 18), wingMat);
+        wing.position.x = -2;
+        shipGroup.add(wing);
+    }
 
     var nozzle = new THREE.Mesh(new THREE.ConeGeometry(2.2, 3, 12), engineMat);
     nozzle.rotation.z = Math.PI / 2;
@@ -476,6 +549,7 @@ function generateHazards3D() {
         hazardsGroup.remove(hazardsGroup.children[0]);
     }
     state.hazards = [];
+
     var astMat = new THREE.MeshStandardMaterial({ color: 0x7c6f64, roughness: 0.85, flatShading: true });
     var debMat = new THREE.MeshStandardMaterial({ color: 0xff4d4d, metalness: 0.6, roughness: 0.3 });
 
@@ -507,7 +581,8 @@ function generateHazards3D() {
 //  ПРОГНОЗ И ПОШАГОВЫЙ ПОЛЁТ
 // ============================================================
 function getPlannedDeltaV() {
-    var thrust = parseFloat(sThrust.value) || 0;
+    var rawThrust = parseFloat(sThrust.value) || 0;
+    var thrust = rawThrust * selectedShip.thrustEfficiency;
     var yaw = (parseFloat(sYaw.value) || 0) * Math.PI / 180;
     var pitch = (parseFloat(sPitch.value) || 0) * Math.PI / 180;
     return new THREE.Vector3(
@@ -523,6 +598,7 @@ function updateTrajectoryPreview() {
         scene.remove(previewLine);
         previewLine.geometry.dispose();
     }
+
     var dv = getPlannedDeltaV();
     var futureVel = state.shipVel.clone().add(dv);
 
@@ -563,10 +639,13 @@ function updateTrailLine() {
 
 function executeStep() {
     if (state.animating || state.finished || state.docked) return;
+
+    var rawThrust = parseFloat(sThrust.value) || 0;
     var dv = getPlannedDeltaV();
-    var fuelCost = dv.length() * selectedShip.fuelMult;
+    var fuelCost = rawThrust * selectedShip.fuelMult;
     if (fuelCost > state.fuel) {
-        dv.multiplyScalar(state.fuel / fuelCost);
+        var ratio = state.fuel / fuelCost;
+        dv.multiplyScalar(ratio);
         fuelCost = state.fuel;
     }
     state.fuel = Math.max(0, state.fuel - fuelCost);
@@ -592,6 +671,7 @@ function executeStep() {
 
     var startTime = performance.now();
     var startPos = state.shipPos.clone();
+    var startStationRotY = stationGroup.rotation.y;
     var hazardStartPositions = state.hazards.map(function (h) {
         return h.mesh.position.clone();
     });
@@ -603,6 +683,11 @@ function executeStep() {
         var simTime = alpha * STEP_DURATION;
         state.shipPos.copy(startPos).addScaledVector(state.shipVel, simTime);
         shipGroup.position.copy(state.shipPos);
+
+        // В миссии «Аварийная стабилизация» станция активно вращается вокруг оси Y
+        if (selectedMission.spinEmergency) {
+            stationGroup.rotation.y = startStationRotY + simTime * 0.45;
+        }
 
         for (var i = 0; i < state.hazards.length; i++) {
             var h = state.hazards[i];
@@ -651,11 +736,26 @@ function checkCollisionsAndDocking(isEndOfStep) {
         }
     }
 
-    if (dist <= selectedMission.dockR && spd <= selectedMission.maxSpeed) {
+    if (dist <= state.effectiveDockR && spd <= selectedMission.maxSpeed) {
+        // В аварийной миссии проверяем совпадение со стороной стыковочного порта
+        if (selectedMission.spinEmergency && dockPortMesh) {
+            var portWorldPos = new THREE.Vector3();
+            dockPortMesh.getWorldPosition(portWorldPos);
+            var dirToShip = state.shipPos.clone().sub(state.stationPos).normalize();
+            var dirToPort = portWorldPos.sub(state.stationPos).normalize();
+            if (dirToShip.dot(dirToPort) < 0.35) {
+                if (dist < 14) {
+                    finishMission(false, 'Удар о вращающийся корпус! Заходите строго со стороны зелёного порта.');
+                    return true;
+                }
+                return false;
+            }
+        }
         state.docked = true;
         finishMission(true, 'Идеальная 3D-стыковка! Скорость касания ' + spd.toFixed(1) + ' м/с.');
         return true;
     }
+
     if (dist < 12 && spd > selectedMission.maxSpeed) {
         finishMission(false, 'Слишком высокая скорость (' + spd.toFixed(1) + ' м/с) при сближении!');
         return true;
@@ -664,7 +764,7 @@ function checkCollisionsAndDocking(isEndOfStep) {
         finishMission(false, 'Корабль ушёл за пределы орбитального сектора.');
         return true;
     }
-    if (isEndOfStep && state.fuel <= 0.1 && spd < 0.5 && dist > selectedMission.dockR) {
+    if (isEndOfStep && state.fuel <= 0.1 && spd < 0.5 && dist > state.effectiveDockR) {
         finishMission(false, 'Топливо исчерпано, корабль дрейфует вдали от станции.');
         return true;
     }
@@ -709,7 +809,8 @@ function updateHud() {
 }
 
 function syncSliders() {
-    vThrust.textContent = sThrust.value + ' м/с';
+    var effThrust = (parseFloat(sThrust.value) * selectedShip.thrustEfficiency).toFixed(1);
+    vThrust.textContent = effThrust + ' м/с';
     vYaw.textContent = sYaw.value + '°';
     vPitch.textContent = sPitch.value + '°';
     if (!state.animating && !state.finished) {
@@ -719,19 +820,29 @@ function syncSliders() {
 
 function aimAtStation() {
     if (state.animating || state.finished) return;
-    var toStation = state.stationPos.clone().sub(state.shipPos);
-    var dist = toStation.length();
+
+    var targetPos = state.stationPos.clone();
+    if (selectedMission.spinEmergency && dockPortMesh) {
+        dockPortMesh.getWorldPosition(targetPos);
+        var outDir = targetPos.clone().sub(state.stationPos).normalize();
+        targetPos.addScaledVector(outDir, 10);
+    }
+
+    var toTarget = targetPos.sub(state.shipPos);
+    var dist = toTarget.length();
     if (dist < 0.1) return;
-    var desiredSpeed = Math.min(14, Math.max(4, dist / 6));
-    var desiredVel = toStation.normalize().multiplyScalar(desiredSpeed);
+
+    var desiredSpeed = Math.min(selectedMission.maxSpeed - 2, Math.max(4, dist / 6));
+    var desiredVel = toTarget.normalize().multiplyScalar(desiredSpeed);
     var neededDv = desiredVel.sub(state.shipVel);
-    var mag = neededDv.length();
+    var mag = neededDv.length() / selectedShip.thrustEfficiency;
+
     if (mag < 0.3) {
         sThrust.value = 0;
     } else {
         var clampedMag = Math.min(15, Math.round(mag));
         var yaw = Math.atan2(neededDv.z, neededDv.x) * 180 / Math.PI;
-        var pitch = Math.asin(Math.max(-1, Math.min(1, neededDv.y / mag))) * 180 / Math.PI;
+        var pitch = Math.asin(Math.max(-1, Math.min(1, neededDv.y / neededDv.length()))) * 180 / Math.PI;
         sThrust.value = clampedMag;
         sYaw.value = Math.round(yaw / 5) * 5;
         sPitch.value = Math.round(pitch / 5) * 5;
@@ -746,6 +857,7 @@ function resetGame() {
     state.docked = false;
     state.maxFuel = selectedMission.fuel + (selectedShip.bonusFuel || 0);
     state.fuel = state.maxFuel;
+    state.effectiveDockR = Math.max(14, selectedMission.dockR + (selectedStation.dockBonus || 0));
     state.minDist = Infinity;
     state.shipPos.set(selectedMission.start.x, selectedMission.start.y, selectedMission.start.z);
     state.shipVel.set(0, 0, 0);
@@ -772,14 +884,17 @@ function resetGame() {
     overlayEl.classList.remove('show');
     hudStatus.textContent = 'планирование';
     hudStatus.style.color = '';
-    document.getElementById('mission-name').textContent = selectedMission.name;
+    document.getElementById('mission-name').textContent =
+        selectedShip.name + ' • ' + selectedMission.name;
     updateHud();
 }
 
 function renderLoop() {
     requestAnimationFrame(renderLoop);
     if (screenGame.classList.contains('hidden') || !renderer) return;
-    stationGroup.rotation.x += 0.003;
+    if (!selectedMission.spinEmergency) {
+        stationGroup.rotation.x += 0.003;
+    }
     var desiredTarget = state.camMode === 'ship' ? state.shipPos : state.stationPos;
     camOrbit.target.lerp(desiredTarget, 0.15);
     applyCameraTransform();
@@ -804,7 +919,7 @@ btnBrake.addEventListener('click', function () {
         sThrust.value = 0;
     } else {
         var rev = state.shipVel.clone().negate();
-        var mag = Math.min(15, Math.round(rev.length()));
+        var mag = Math.min(15, Math.round(rev.length() / selectedShip.thrustEfficiency));
         var yaw = Math.atan2(rev.z, rev.x) * 180 / Math.PI;
         var pitch = Math.asin(Math.max(-1, Math.min(1, rev.y / rev.length()))) * 180 / Math.PI;
         sThrust.value = mag;
@@ -819,6 +934,7 @@ btnCam.addEventListener('click', function () {
     btnCam.textContent = state.camMode === 'ship' ? '🎥 Вид: Корабль' : '🎥 Вид: Станция';
 });
 window.addEventListener('resize', resizeRenderer);
-// Старт с экрана выбора (1. Корабль -> 2. Станция -> 3. Миссия)
+
+// Старт с экрана выбора
 renderSelectionCards();
 })();
