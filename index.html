@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>3D Стыковка с орбитальной станцией</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
 </head>
 <body>
   <div id="app">
-    <!-- ЭКРАН 1: ВЫБОР -->
     <div id="screen-setup">
       <header>
         <h1>3D Стыковка на орбите</h1>
@@ -26,7 +25,6 @@
       <button id="btn-launch" class="primary launch-btn">🚀 Перейти к игре</button>
     </div>
 
-    <!-- ЭКРАН 2: ИГРА -->
     <div id="screen-game" class="hidden">
       <div class="mission-bar">
         <button id="btn-back" class="back-btn">← К выбору</button>
@@ -41,7 +39,6 @@
         <button id="btn-cam" class="cam-toggle">🎥 Вид: Корабль</button>
         <button id="btn-help" class="help-toggle">❓ Правила</button>
 
-        <!-- МОДАЛЬНОЕ ОКНО ПРАВИЛ -->
         <div id="rules-overlay" class="result-overlay">
           <div class="result-card" style="max-width: 400px; text-align: left;">
             <h3 style="color: var(--accent); text-align: center; font-size: 1.2rem; margin-top: 0;">Добро пожаловать!</h3>
@@ -57,7 +54,6 @@
           </div>
         </div>
 
-        <!-- ОКНО РЕЗУЛЬТАТА -->
         <div id="result-overlay" class="result-overlay">
           <div class="result-card ok">
             <div id="result-icon" class="result-icon">✓</div>
