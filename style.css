@@ -19,8 +19,6 @@ html, body {
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 #app {
@@ -29,9 +27,7 @@ html, body {
   padding: 10px 12px 28px;
 }
 
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
 
 header h1 {
   font-size: 1.2rem;
@@ -70,9 +66,7 @@ header h1 {
   gap: 8px;
   margin-bottom: 10px;
 }
-.panel-head h2 {
-  margin: 0;
-}
+.panel-head h2 { margin: 0; }
 
 .aim-btn {
   flex: none;
@@ -93,9 +87,7 @@ header h1 {
 }
 
 @media (min-width: 560px) {
-  .select-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .select-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 .select-card {
@@ -121,9 +113,7 @@ header h1 {
   margin-bottom: 4px;
 }
 
-.select-card.active .select-card-title {
-  color: var(--accent);
-}
+.select-card.active .select-card-title { color: var(--accent); }
 
 .select-card-desc {
   font-size: 0.73rem;
@@ -142,9 +132,7 @@ header h1 {
   text-align: center;
   line-height: 1.4;
 }
-.summary-bar b {
-  color: var(--text);
-}
+.summary-bar b { color: var(--text); }
 
 .launch-btn {
   width: 100%;
@@ -247,12 +235,7 @@ header h1 {
   margin-bottom: 8px;
 }
 .slider-row label { flex: 0 0 115px; font-size: 0.74rem; color: var(--muted); }
-.slider-row input[type=range] {
-  flex: 1;
-  accent-color: var(--accent);
-  height: 36px;
-  touch-action: pan-x;
-}
+.slider-row input[type=range] { flex: 1; accent-color: var(--accent); height: 36px; touch-action: pan-x; }
 .slider-row .val { flex: 0 0 56px; text-align: right; font-size: 0.78rem; font-variant-numeric: tabular-nums; font-weight: 600; }
 
 .buttons { display: flex; gap: 8px; margin-top: 10px; }
