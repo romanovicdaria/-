@@ -2,42 +2,40 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Стыковка с орбитальной станцией</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>3D Стыковка с орбитальной станцией</title>
   <link rel="stylesheet" href="style.css">
+  <!-- Подключаем Three.js и OrbitControls для вращения камеры пальцем -->
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
   <div id="app">
     <header>
-      <h1>Стыковка с орбитальной станцией</h1>
-      <p class="disclaimer">Учебная модель. Траектория упрощена.</p>
+      <h1>3D Стыковка с орбитальной станцией</h1>
+      <p class="disclaimer">Пошаговый 3D-симулятор. Вращайте камеру пальцем или мышью.</p>
     </header>
 
     <div class="mission-bar">
-      <div class="mission-info">
-        <span class="mission-label">Миссия:</span>
-        <b id="mission-name">Свободный полёт</b>
-      </div>
-      <div class="mission-info">
-        <span class="mission-label">Станция:</span>
-        <b id="station-name">МКС-стиль</b>
-      </div>
+      <div><span class="mission-label">Миссия:</span> <b id="mission-name">Свободный полёт</b></div>
+      <div><span class="mission-label">Этап:</span> <b id="hud-step">0</b></div>
     </div>
 
     <div class="canvas-wrap">
-      <canvas id="scene"></canvas>
-      <div id="toast" class="toast"></div>
+      <div id="scene-3d"></div>
+      <button id="btn-cam" class="cam-toggle" title="Сменить ракурс">🎥 Вид: Корабль</button>
 
+      <!-- Экран результата -->
       <div id="result-overlay" class="result-overlay">
-        <div class="result-card">
-          <div class="result-icon" id="result-icon">✓</div>
-          <h3 id="result-title">Стыковка</h3>
-          <p id="result-reason" class="result-reason"></p>
+        <div class="result-card ok">
+          <div id="result-icon" class="result-icon">✓</div>
+          <h3 id="result-title">Стыковка выполнена</h3>
+          <p id="result-reason" class="result-reason">Корабль пристыкован.</p>
           <div class="result-stats">
-            <div><span>Время</span><b id="res-time">0.0 с</b></div>
-            <div><span>Топливо</span><b id="res-fuel">0.0</b></div>
-            <div><span>Мин. дистанция</span><b id="res-mindist">0.0</b></div>
-            <div><span>Макс. скорость</span><b id="res-maxspeed">0.0</b></div>
+            <div><span>Этапов:</span> <b id="res-steps">0</b></div>
+            <div><span>Топливо:</span> <b id="res-fuel">100</b></div>
+            <div><span>Мин. дистанция:</span> <b id="res-mindist">0.0</b></div>
+            <div><span>Скорость стыковки:</span> <b id="res-endspeed">0.0</b></div>
           </div>
           <div class="result-actions">
             <button id="res-retry" class="primary">⟲ Заново</button>
@@ -47,78 +45,65 @@
       </div>
     </div>
 
+    <!-- Телеметрия -->
     <div class="hud">
-      <div>Расстояние: <b id="hud-dist">0.0</b></div>
-      <div>Скорость: <b id="hud-speed">0.0</b></div>
-      <div>Сближение: <b id="hud-range">0.0</b></div>
-      <div>Время: <b id="hud-time">0.0</b></div>
-      <div>ΔV: <b id="hud-dv">0.0</b></div>
-      <div>Цель: <b id="hud-goal">—</b></div>
-      <div>Статус: <b id="hud-status">ожидание</b></div>
+      <div>Дистанция: <b id="hud-dist">0.0</b> м</div>
+      <div>Скорость: <b id="hud-speed">0.0</b> м/с</div>
+      <div>Высота (Y): <b id="hud-dy">0.0</b></div>
+      <div>Бок (Z): <b id="hud-dz">0.0</b></div>
+      <div>Статус: <b id="hud-status">планирование</b></div>
     </div>
 
     <div class="fuel">
       <div class="fuel-label">Топливо: <b id="fuel-num">100.0 / 100</b></div>
-      <div class="fuel-bar"><div class="fuel-fill" id="fuel-fill"></div></div>
-    </div>
-
-    <div class="panel">
-      <h2>Импульс (ΔV)</h2>
-      <div class="slider-row">
-        <label for="s-speed">Скорость</label>
-        <input type="range" id="s-speed" min="0" max="30" step="0.5" value="0">
-        <span class="val" id="v-speed">0</span>
-      </div>
-      <div class="slider-row">
-        <label for="s-ang">Угол имп.</label>
-        <input type="range" id="s-ang" min="-180" max="180" step="1" value="0">
-        <span class="val" id="v-ang">0°</span>
-      </div>
-    </div>
-
-    <div class="buttons">
-      <button id="btn-start" class="primary">▶ Запуск</button>
-      <button id="btn-burn" disabled>💥 Импульс</button>
-      <button id="btn-reset">⟲ Заново</button>
+      <div class="fuel-bar"><div id="fuel-fill" class="fuel-fill"></div></div>
     </div>
 
     <div id="msg" class="msg"></div>
 
+    <!-- Панель пошагового планирования -->
     <div class="panel">
-      <h2>Поворот корабля</h2>
-      <div class="turn-header">
-        <span>Нос: <b id="nose-angle">0°</b></span>
+      <h2>Параметры манёвра (на 1 этап = 3 сек)</h2>
+
+      <div class="slider-row">
+        <label for="s-thrust">Тяга (ΔV)</label>
+        <input id="s-thrust" type="range" min="0" max="15" step="1" value="5">
+        <div class="val" id="v-thrust">5 м/с</div>
       </div>
-      <div class="turn-controls">
-        <button id="btn-turn-left" class="turn-btn" aria-label="Повернуть влево">
-          <span class="turn-arrow">↺</span>
-          <span class="turn-caption">Влево</span>
-        </button>
-        <button id="btn-turn-right" class="turn-btn" aria-label="Повернуть вправо">
-          <span class="turn-arrow">↻</span>
-          <span class="turn-caption">Вправо</span>
-        </button>
+
+      <div class="slider-row">
+        <label for="s-yaw">Курс (влево/вправо)</label>
+        <input id="s-yaw" type="range" min="-180" max="180" step="5" value="0">
+        <div class="val" id="v-yaw">0°</div>
       </div>
-      <p class="hint-small">Удерживай — плавный поворот. Короткий тап — шаг 5°. Клавиши A/D или ←/→.</p>
+
+      <div class="slider-row">
+        <label for="s-pitch">Тангаж (вверх/вниз)</label>
+        <input id="s-pitch" type="range" min="-90" max="90" step="5" value="0">
+        <div class="val" id="v-pitch">0°</div>
+      </div>
+
+      <div class="buttons">
+        <button id="btn-step" class="primary">▶ Выполнить этап</button>
+        <button id="btn-brake" class="warn-btn">🛑 Торможение (ΔV=0)</button>
+        <button id="btn-reset">⟲ Сброс</button>
+      </div>
+      <p class="hint-small">Жёлтая линия показывает прогноз траектории на следующий этап.</p>
     </div>
 
-    <div class="panel selectors">
-      <h2>Выбор миссии</h2>
-      <div class="chips" id="mission-chips"></div>
-
-      <h2 style="margin-top:12px;">Выбор станции</h2>
-      <div class="chips" id="station-chips"></div>
-
-      <h2 style="margin-top:12px;">Выбор корабля</h2>
-      <div class="chips" id="ship-chips"></div>
+    <!-- Настройки миссии и техники -->
+    <div class="panel">
+      <h2>Миссия</h2>
+      <div id="mission-chips" class="chips"></div>
     </div>
 
-    <p class="hint">
-      Компьютер: ← → меняют угол, ↑ ↓ меняют ΔV, пробел — запуск,
-      B — импульс, A/D — поворот носа, R — заново.
-    </p>
+    <div class="panel">
+      <h2>Станция и корабль</h2>
+      <div id="station-chips" class="chips" style="margin-bottom: 8px;"></div>
+      <div id="ship-chips" class="chips"></div>
+    </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
