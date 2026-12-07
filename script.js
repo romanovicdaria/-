@@ -1,9 +1,6 @@
 (function () {
   'use strict';
 
-  // ============================================================
-  //  1. КОРАБЛИ (4 ВАРИАНТА)
-  // ============================================================
   var SHIPS = [
     {
       id: 'soyuz',
@@ -43,9 +40,6 @@
     }
   ];
 
-  // ============================================================
-  //  2. ОРБИТАЛЬНЫЕ СТАНЦИИ (4 ВАРИАНТА)
-  // ============================================================
   var STATIONS = [
     {
       id: 'iss',
@@ -81,9 +75,6 @@
     }
   ];
 
-  // ============================================================
-  //  3. МИССИИ (4 ВАРИАНТА)
-  // ============================================================
   var MISSIONS = [
     {
       id: 'free',
@@ -138,9 +129,6 @@
   var STEP_DURATION = 3.0;
   var ANIM_DURATION = 1.2;
 
-  // ============================================================
-  //  DOM ЭЛЕМЕНТЫ
-  // ============================================================
   var screenSetup = document.getElementById('screen-setup');
   var screenGame = document.getElementById('screen-game');
   var setupSummary = document.getElementById('setup-summary');
@@ -174,9 +162,6 @@
   var msgEl = document.getElementById('msg');
   var overlayEl = document.getElementById('result-overlay');
 
-  // ============================================================
-  //  ВЫБРАННЫЕ ПАРАМЕТРЫ И СОСТОЯНИЕ
-  // ============================================================
   var selectedShip = SHIPS[0];
   var selectedStation = STATIONS[0];
   var selectedMission = MISSIONS[0];
@@ -214,9 +199,6 @@
     pinchDist: 0
   };
 
-  // ============================================================
-  //  ЭКРАН 1: КАРТОЧКИ ВЫБОРА
-  // ============================================================
   function renderSelectionCards() {
     function buildCards(containerId, items, activeItem, onPick) {
       var wrap = document.getElementById(containerId);
@@ -259,13 +241,10 @@
       ' м</b> • Лимит скорости: <b>' + selectedMission.maxSpeed + ' м/с</b>';
   }
 
-  // ============================================================
-  //  ПЕРЕХОД МЕЖДУ ЭКРАНАМИ
-  // ============================================================
   function openGameScreen() {
     if (typeof THREE === 'undefined') {
       setupErr.className = 'msg show err';
-      setupErr.textContent = 'Не удалось загрузить 3D-библиотеку Three.js. Проверьте подключение к интернету и обновите страницу.';
+      setupErr.textContent = 'Не удалось загрузить 3D-движок Three.js. Проверьте интернет-соединение и обновите страницу.';
       return;
     }
 
@@ -289,9 +268,6 @@
     screenSetup.classList.remove('hidden');
   }
 
-  // ============================================================
-  //  3D СЦЕНА И КАМЕРА
-  // ============================================================
   function initThreeJS() {
     state.shipPos = new THREE.Vector3();
     state.shipVel = new THREE.Vector3();
@@ -320,96 +296,97 @@
     var rimLight = new THREE.DirectionalLight(0x4da6ff, 0.8);
     rimLight.position.set(-200, -100, -150);
     scene.add(rimLight);
-var starGeom = new THREE.BufferGeometry();
-var starVerts = [];
-for (var i = 0; i < 1200; i++) {
-    starVerts.push(
+
+    var starGeom = new THREE.BufferGeometry();
+    var starVerts = [];
+    for (var i = 0; i < 1200; i++) {
+      starVerts.push(
         (Math.random() - 0.5) * 1400,
         (Math.random() - 0.5) * 1400,
         (Math.random() - 0.5) * 1400
-    );
-}
-starGeom.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
-scene.add(new THREE.Points(starGeom, new THREE.PointsMaterial({ color: 0xffffff, size: 1.8, transparent: true, opacity: 0.85 })));
+      );
+    }
+    starGeom.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
+    scene.add(new THREE.Points(starGeom, new THREE.PointsMaterial({ color: 0xffffff, size: 1.8, transparent: true, opacity: 0.85 })));
 
-var gridHelper = new THREE.GridHelper(600, 30, 0x22304a, 0x11192b);
-gridHelper.position.y = -80;
-scene.add(gridHelper);
+    var gridHelper = new THREE.GridHelper(600, 30, 0x22304a, 0x11192b);
+    gridHelper.position.y = -80;
+    scene.add(gridHelper);
 
-stationGroup = new THREE.Group();
-shipGroup = new THREE.Group();
-hazardsGroup = new THREE.Group();
-scene.add(stationGroup);
-scene.add(shipGroup);
-scene.add(hazardsGroup);
+    stationGroup = new THREE.Group();
+    shipGroup = new THREE.Group();
+    hazardsGroup = new THREE.Group();
+    scene.add(stationGroup);
+    scene.add(shipGroup);
+    scene.add(hazardsGroup);
 
-setupCameraControls();
-renderLoop();
-}
+    setupCameraControls();
+    renderLoop();
+  }
 
-function setupCameraControls() {
+  function setupCameraControls() {
     var dom = renderer.domElement;
 
     dom.addEventListener('mousedown', function (e) {
-        camOrbit.dragging = true;
-        camOrbit.lastX = e.clientX;
-        camOrbit.lastY = e.clientY;
+      camOrbit.dragging = true;
+      camOrbit.lastX = e.clientX;
+      camOrbit.lastY = e.clientY;
     });
 
     window.addEventListener('mousemove', function (e) {
-        if (!camOrbit.dragging) return;
-        var dx = e.clientX - camOrbit.lastX;
-        var dy = e.clientY - camOrbit.lastY;
-        camOrbit.lastX = e.clientX;
-        camOrbit.lastY = e.clientY;
-        camOrbit.theta += dx * 0.008;
-        camOrbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camOrbit.phi - dy * 0.008));
-    });
+      if (!camOrbit.dragging) return;
+      var dx = e.clientX - camOrbit.lastX;
+      var dy = e.clientY - camOrbit.lastY;
+      camOrbit.lastX = e.clientX;
+camOrbit.lastY = e.clientY;
+camOrbit.theta += dx * 0.008;
+camOrbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camOrbit.phi - dy * 0.008));
+});
 
-    window.addEventListener('mouseup', function () {
+window.addEventListener('mouseup', function () {
+    camOrbit.dragging = false;
+});
+
+dom.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    camOrbit.radius = Math.max(25, Math.min(450, camOrbit.radius + e.deltaY * 0.08));
+}, { passive: false });
+
+dom.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 1) {
+        camOrbit.dragging = true;
+        camOrbit.lastX = e.touches[0].clientX;
+        camOrbit.lastY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
         camOrbit.dragging = false;
-    });
+        var dx = e.touches[0].clientX - e.touches[1].clientX;
+        var dy = e.touches[0].clientY - e.touches[1].clientY;
+        camOrbit.pinchDist = Math.sqrt(dx * dx + dy * dy);
+    }
+}, { passive: true });
 
-    dom.addEventListener('wheel', function (e) {
-        e.preventDefault();
-        camOrbit.radius = Math.max(25, Math.min(450, camOrbit.radius + e.deltaY * 0.08));
-    }, { passive: false });
+dom.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 1 && camOrbit.dragging) {
+        var dx = e.touches[0].clientX - camOrbit.lastX;
+        var dy = e.touches[0].clientY - camOrbit.lastY;
+        camOrbit.lastX = e.touches[0].clientX;
+        camOrbit.lastY = e.touches[0].clientY;
+        camOrbit.theta += dx * 0.01;
+        camOrbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camOrbit.phi - dy * 0.01));
+    } else if (e.touches.length === 2 && camOrbit.pinchDist > 0) {
+        var dx2 = e.touches[0].clientX - e.touches[1].clientX;
+        var dy2 = e.touches[0].clientY - e.touches[1].clientY;
+        var newDist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+        var diff = camOrbit.pinchDist - newDist;
+        camOrbit.pinchDist = newDist;
+        camOrbit.radius = Math.max(25, Math.min(450, camOrbit.radius + diff * 0.35));
+    }
+}, { passive: true });
 
-    dom.addEventListener('touchstart', function (e) {
-        if (e.touches.length === 1) {
-            camOrbit.dragging = true;
-            camOrbit.lastX = e.touches[0].clientX;
-            camOrbit.lastY = e.touches[0].clientY;
-        } else if (e.touches.length === 2) {
-            camOrbit.dragging = false;
-            var dx = e.touches[0].clientX - e.touches[1].clientX;
-            var dy = e.touches[0].clientY - e.touches[1].clientY;
-            camOrbit.pinchDist = Math.sqrt(dx * dx + dy * dy);
-        }
-    }, { passive: true });
-
-    dom.addEventListener('touchmove', function (e) {
-        if (e.touches.length === 1 && camOrbit.dragging) {
-            var dx = e.touches[0].clientX - camOrbit.lastX;
-            var dy = e.touches[0].clientY - camOrbit.lastY;
-            camOrbit.lastX = e.touches[0].clientX;
-            camOrbit.lastY = e.touches[0].clientY;
-            camOrbit.theta += dx * 0.01;
-            camOrbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camOrbit.phi - dy * 0.01));
-        } else if (e.touches.length === 2 && camOrbit.pinchDist > 0) {
-            var dx2 = e.touches[0].clientX - e.touches[1].clientX;
-            var dy2 = e.touches[0].clientY - e.touches[1].clientY;
-            var newDist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
-            var diff = camOrbit.pinchDist - newDist;
-            camOrbit.pinchDist = newDist;
-            camOrbit.radius = Math.max(25, Math.min(450, camOrbit.radius + diff * 0.35));
-        }
-    }, { passive: true });
-
-    dom.addEventListener('touchend', function () {
-        camOrbit.dragging = false;
-        camOrbit.pinchDist = 0;
-    });
+dom.addEventListener('touchend', function () {
+    camOrbit.dragging = false;
+    camOrbit.pinchDist = 0;
+});
 }
 
 function applyCameraTransform() {
@@ -432,9 +409,6 @@ function resizeRenderer() {
     renderer.setSize(container.clientWidth, container.clientHeight);
 }
 
-// ============================================================
-//  3D МОДЕЛИ СТАНЦИИ, КОРАБЛЯ И ПРЕПЯТСТВИЙ
-// ============================================================
 function buildStationModel() {
     while (stationGroup.children.length > 0) {
         stationGroup.remove(stationGroup.children[0]);
@@ -459,7 +433,6 @@ function buildStationModel() {
     if (selectedStation.id === 'mir') {
         offsets.push([0, 16 * sc, 0], [0, -16 * sc, 0]);
     } else if (selectedStation.id === 'gateway') {
-        // Кольцевой ферменный элемент для Gateway
         var ring = new THREE.Mesh(new THREE.TorusGeometry(9 * sc, 0.8 * sc, 8, 24), darkMat);
         ring.rotation.y = Math.PI / 2;
         stationGroup.add(ring);
@@ -470,7 +443,6 @@ function buildStationModel() {
         stationGroup.add(p);
     });
 
-    // Стыковочный узел
     dockPortMesh = new THREE.Mesh(
         new THREE.CylinderGeometry(2.8 * sc, 3.4 * sc, 5 * sc, 14),
         new THREE.MeshBasicMaterial({ color: 0x4cd964 })
@@ -479,7 +451,6 @@ function buildStationModel() {
     dockPortMesh.position.x = -14 * sc;
     stationGroup.add(dockPortMesh);
 
-    // Сфера зоны захвата
     var zoneGeo = new THREE.SphereGeometry(state.effectiveDockR, 24, 16);
     var zoneMat = new THREE.MeshBasicMaterial({
         color: 0x4cd964,
@@ -508,7 +479,6 @@ function buildShipModel() {
     body.position.x = -1.5;
     shipGroup.add(body);
 
-    // Для «Прогресса» добавляем грузовой отсек и солнечные крылья
     if (selectedShip.id === 'progress') {
         var cargo = new THREE.Mesh(new THREE.SphereGeometry(3.5, 16, 12), hullMat);
         cargo.position.x = 2.5;
@@ -560,15 +530,18 @@ function generateHazards3D() {
             (Math.random() - 0.5) * 260
         );
         if (pos.distanceTo(state.shipPos) < 55 || pos.distanceTo(state.stationPos) < 55) return;
+
         var r = isAsteroid ? (8 + Math.random() * 8) : (3 + Math.random() * 2.5);
         var geo = isAsteroid ? new THREE.DodecahedronGeometry(r, 1) : new THREE.OctahedronGeometry(r, 0);
         var mesh = new THREE.Mesh(geo, isAsteroid ? astMat : debMat);
         mesh.position.copy(pos);
+
         var vel = new THREE.Vector3(
             (Math.random() - 0.5) * (isAsteroid ? 4 : 9),
             (Math.random() - 0.5) * (isAsteroid ? 4 : 9),
             (Math.random() - 0.5) * (isAsteroid ? 4 : 9)
         );
+
         hazardsGroup.add(mesh);
         state.hazards.push({ mesh: mesh, r: r, vel: vel, isAsteroid: isAsteroid });
     }
@@ -577,9 +550,6 @@ function generateHazards3D() {
     for (var d = 0; d < selectedMission.debris; d++) spawnItem(false);
 }
 
-// ============================================================
-//  ПРОГНОЗ И ПОШАГОВЫЙ ПОЛЁТ
-// ============================================================
 function getPlannedDeltaV() {
     var rawThrust = parseFloat(sThrust.value) || 0;
     var thrust = rawThrust * selectedShip.thrustEfficiency;
@@ -684,7 +654,6 @@ function executeStep() {
         state.shipPos.copy(startPos).addScaledVector(state.shipVel, simTime);
         shipGroup.position.copy(state.shipPos);
 
-        // В миссии «Аварийная стабилизация» станция активно вращается вокруг оси Y
         if (selectedMission.spinEmergency) {
             stationGroup.rotation.y = startStationRotY + simTime * 0.45;
         }
@@ -737,7 +706,6 @@ function checkCollisionsAndDocking(isEndOfStep) {
     }
 
     if (dist <= state.effectiveDockR && spd <= selectedMission.maxSpeed) {
-        // В аварийной миссии проверяем совпадение со стороной стыковочного порта
         if (selectedMission.spinEmergency && dockPortMesh) {
             var portWorldPos = new THREE.Vector3();
             dockPortMesh.getWorldPosition(portWorldPos);
@@ -793,9 +761,6 @@ function finishMission(ok, reason) {
     overlayEl.classList.add('show');
 }
 
-// ============================================================
-//  СБРОС И ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
-// ============================================================
 function updateHud() {
     var dist = state.shipPos.distanceTo(state.stationPos);
     var spd = state.shipVel.length();
@@ -840,12 +805,9 @@ function aimAtStation() {
     if (mag < 0.3) {
         sThrust.value = 0;
     } else {
-        var clampedMag = Math.min(15, Math.round(mag));
-        var yaw = Math.atan2(neededDv.z, neededDv.x) * 180 / Math.PI;
-        var pitch = Math.asin(Math.max(-1, Math.min(1, neededDv.y / neededDv.length()))) * 180 / Math.PI;
-        sThrust.value = clampedMag;
-        sYaw.value = Math.round(yaw / 5) * 5;
-        sPitch.value = Math.round(pitch / 5) * 5;
+        sThrust.value = Math.min(15, Math.round(mag));
+        sYaw.value = Math.round((Math.atan2(neededDv.z, neededDv.x) * 180 / Math.PI) / 5) * 5;
+        sPitch.value = Math.round((Math.asin(Math.max(-1, Math.min(1, neededDv.y / neededDv.length()))) * 180 / Math.PI) / 5) * 5;
     }
     syncSliders();
 }
@@ -901,9 +863,6 @@ function renderLoop() {
     renderer.render(scene, camera);
 }
 
-// ============================================================
-//  СОБЫТИЯ КНОПОК
-// ============================================================
 btnLaunch.addEventListener('click', openGameScreen);
 btnBack.addEventListener('click', openSetupScreen);
 document.getElementById('res-menu').addEventListener('click', openSetupScreen);
@@ -934,7 +893,5 @@ btnCam.addEventListener('click', function () {
     btnCam.textContent = state.camMode === 'ship' ? '🎥 Вид: Корабль' : '🎥 Вид: Станция';
 });
 window.addEventListener('resize', resizeRenderer);
-
-// Старт с экрана выбора
 renderSelectionCards();
 })();
