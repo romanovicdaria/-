@@ -22,9 +22,6 @@
     { id: 'emergency', name: 'Аварийная стабилизация', desc: 'Станция вращается из-за сбоя! Заходите строго со стороны порта (≤14 м/с).', start: { x: -150, y: 40, z: -30 }, fuel: 110, dockR: 26, maxSpeed: 14, debris: 10, asteroids: 4, spinEmergency: true }
   ];
 
-  var STEP_DURATION = 3.0;
-  var ANIM_DURATION = 1.2;
-
   var screenSetup = document.getElementById('screen-setup');
   var screenGame = document.getElementById('screen-game');
   var setupSummary = document.getElementById('setup-summary');
@@ -39,10 +36,12 @@
   var vYaw = document.getElementById('v-yaw');
   var vPitch = document.getElementById('v-pitch');
   var btnAim = document.getElementById('btn-aim');
-  var btnStep = document.getElementById('btn-step');
   var btnBrake = document.getElementById('btn-brake');
   var btnReset = document.getElementById('btn-reset');
   var btnCam = document.getElementById('btn-cam');
+  var btnHelp = document.getElementById('btn-help');
+  var rulesOverlay = document.getElementById('rules-overlay');
+  var btnStartGame = document.getElementById('btn-start-game');
   var hudStep = document.getElementById('hud-step');
   var hudDist = document.getElementById('hud-dist');
   var hudSpeed = document.getElementById('hud-speed');
@@ -59,13 +58,14 @@
   var selectedMission = MISSIONS[0];
 
   var state = {
-    initialized3D: false, stepCount: 0, animating: false, finished: false, docked: false, camMode: 'ship',
+    initialized3D: false, timeElapsed: 0, gameActive: false, finished: false, docked: false, camMode: 'ship',
     shipPos: null, shipVel: null, stationPos: null, fuel: 100, maxFuel: 100, effectiveDockR: 28, minDist: Infinity, hazards: [], trailPoints: []
   };
 
   var scene, camera, renderer;
   var stationGroup, dockPortMesh, shipGroup, hazardsGroup;
   var flameMesh, previewLine, trailLine, thrustArrow;
+  var lastTime = 0;
 
   var camOrbit = { target: null, theta: -2.4, phi: 1.15, radius: 85, dragging: false, lastX: 0, lastY: 0, pinchDist: 0 };
 
@@ -93,62 +93,44 @@
   }
 
   function openGameScreen() {
-    if (typeof THREE === 'undefined') {
-      setupErr.className = 'msg show err';
-      setupErr.textContent = 'Не удалось загрузить 3D-движок Three.js. Проверьте интернет.';
-      return;
-    }
-    setupErr.className = 'msg';
-    screenSetup.classList.add('hidden');
-    screenGame.classList.remove('hidden');
+    if (typeof THREE === 'undefined') { setupErr.className = 'msg show err'; setupErr.textContent = 'Не удалось загрузить 3D-движок Three.js.'; return; }
+    setupErr.className = 'msg'; screenSetup.classList.add('hidden'); screenGame.classList.remove('hidden');
     if (!state.initialized3D) { initThreeJS(); state.initialized3D = true; }
     resizeRenderer();
     resetGame();
+    rulesOverlay.classList.add('show'); // Показываем правила при старте
+    state.gameActive = false; // Пауза
   }
 
   function openSetupScreen() {
-    state.animating = false;
-    overlayEl.classList.remove('show');
-    screenGame.classList.add('hidden');
-    screenSetup.classList.remove('hidden');
+    state.gameActive = false; overlayEl.classList.remove('show'); rulesOverlay.classList.remove('show');
+    screenGame.classList.add('hidden'); screenSetup.classList.remove('hidden');
   }
 
   function initThreeJS() {
-    state.shipPos = new THREE.Vector3();
-    state.shipVel = new THREE.Vector3();
-    state.stationPos = new THREE.Vector3(0, 0, 0);
+    state.shipPos = new THREE.Vector3(); state.shipVel = new THREE.Vector3(); state.stationPos = new THREE.Vector3(0, 0, 0);
     camOrbit.target = new THREE.Vector3();
-    var w = container.clientWidth || 640;
-    var h = container.clientHeight || 400;
-    scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x04060f, 0.0012);
+    var w = container.clientWidth || 640; var h = container.clientHeight || 400;
+    scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x04060f, 0.0012);
     camera = new THREE.PerspectiveCamera(50, w / h, 1, 2000);
     renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
+    renderer.setSize(w, h); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.innerHTML = ''; container.appendChild(renderer.domElement);
+
     scene.add(new THREE.AmbientLight(0x506585, 1.5));
-    var sunLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    sunLight.position.set(200, 300, 150);
-    scene.add(sunLight);
-    var rimLight = new THREE.DirectionalLight(0x4da6ff, 0.8);
-    rimLight.position.set(-200, -100, -150);
-    scene.add(rimLight);
-    var starGeom = new THREE.BufferGeometry();
-    var starVerts = [];
+    var sunLight = new THREE.DirectionalLight(0xffffff, 1.8); sunLight.position.set(200, 300, 150); scene.add(sunLight);
+    var rimLight = new THREE.DirectionalLight(0x4da6ff, 0.8); rimLight.position.set(-200, -100, -150); scene.add(rimLight);
+
+    var starGeom = new THREE.BufferGeometry(); var starVerts = [];
     for (var i = 0; i < 1200; i++) starVerts.push((Math.random() - 0.5) * 1400, (Math.random() - 0.5) * 1400, (Math.random() - 0.5) * 1400);
     starGeom.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
     scene.add(new THREE.Points(starGeom, new THREE.PointsMaterial({ color: 0xffffff, size: 1.8, transparent: true, opacity: 0.85 })));
-    var gridHelper = new THREE.GridHelper(600, 30, 0x22304a, 0x11192b);
-    gridHelper.position.y = -80;
-    scene.add(gridHelper);
-    stationGroup = new THREE.Group();
-    shipGroup = new THREE.Group();
-    hazardsGroup = new THREE.Group();
-    scene.add(stationGroup);
-    scene.add(shipGroup);
-    scene.add(hazardsGroup);
+
+    var gridHelper = new THREE.GridHelper(600, 30, 0x22304a, 0x11192b); gridHelper.position.y = -80; scene.add(gridHelper);
+
+    stationGroup = new THREE.Group(); shipGroup = new THREE.Group(); hazardsGroup = new THREE.Group();
+    scene.add(stationGroup); scene.add(shipGroup); scene.add(hazardsGroup);
+
     setupCameraControls();
     renderLoop();
   }
@@ -166,11 +148,7 @@
     dom.addEventListener('wheel', function (e) { e.preventDefault(); camOrbit.radius = Math.max(25, Math.min(450, camOrbit.radius + e.deltaY * 0.08)); }, { passive: false });
     dom.addEventListener('touchstart', function (e) {
       if (e.touches.length === 1) { camOrbit.dragging = true; camOrbit.lastX = e.touches[0].clientX; camOrbit.lastY = e.touches[0].clientY; }
-      else if (e.touches.length === 2) {
-        camOrbit.dragging = false;
-        var dx = e.touches[0].clientX - e.touches[1].clientX; var dy = e.touches[0].clientY - e.touches[1].clientY;
-        camOrbit.pinchDist = Math.sqrt(dx * dx + dy * dy);
-      }
+      else if (e.touches.length === 2) { camOrbit.dragging = false; var dx = e.touches[0].clientX - e.touches[1].clientX; var dy = e.touches[0].clientY - e.touches[1].clientY; camOrbit.pinchDist = Math.sqrt(dx * dx + dy * dy); }
     }, { passive: true });
     dom.addEventListener('touchmove', function (e) {
       if (e.touches.length === 1 && camOrbit.dragging) {
@@ -189,19 +167,14 @@
   function applyCameraTransform() {
     var sinPhi = Math.sin(camOrbit.phi); var cosPhi = Math.cos(camOrbit.phi);
     var sinTheta = Math.sin(camOrbit.theta); var cosTheta = Math.cos(camOrbit.theta);
-    camera.position.set(
-      camOrbit.target.x + camOrbit.radius * sinPhi * cosTheta,
-      camOrbit.target.y + camOrbit.radius * cosPhi,
-      camOrbit.target.z + camOrbit.radius * sinPhi * sinTheta
-    );
+    camera.position.set(camOrbit.target.x + camOrbit.radius * sinPhi * cosTheta, camOrbit.target.y + camOrbit.radius * cosPhi, camOrbit.target.z + camOrbit.radius * sinPhi * sinTheta);
     camera.lookAt(camOrbit.target);
   }
 
   function resizeRenderer() {
     if (!renderer || !container.clientWidth || !container.clientHeight) return;
     camera.aspect = container.clientWidth / container.clientHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight);
   }
 
   function buildStationModel() {
@@ -216,13 +189,8 @@
     var panelGeo = new THREE.BoxGeometry(28 * sc, 0.5, 8 * sc);
     var offsets = [[0, 0, 16 * sc], [0, 0, -16 * sc]];
     if (selectedStation.id === 'mir') offsets.push([0, 16 * sc, 0], [0, -16 * sc, 0]);
-    else if (selectedStation.id === 'gateway') {
-      var ring = new THREE.Mesh(new THREE.TorusGeometry(9 * sc, 0.8 * sc, 8, 24), darkMat);
-      ring.rotation.y = Math.PI / 2; stationGroup.add(ring);
-    }
-    offsets.forEach(function (pos) {
-      var p = new THREE.Mesh(panelGeo, panelMat); p.position.set(pos[0], pos[1], pos[2]); stationGroup.add(p);
-    });
+    else if (selectedStation.id === 'gateway') { var ring = new THREE.Mesh(new THREE.TorusGeometry(9 * sc, 0.8 * sc, 8, 24), darkMat); ring.rotation.y = Math.PI / 2; stationGroup.add(ring); }
+    offsets.forEach(function (pos) { var p = new THREE.Mesh(panelGeo, panelMat); p.position.set(pos[0], pos[1], pos[2]); stationGroup.add(p); });
     dockPortMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.8 * sc, 3.4 * sc, 5 * sc, 14), new THREE.MeshBasicMaterial({ color: 0x4cd964 }));
     dockPortMesh.rotation.z = Math.PI / 2; dockPortMesh.position.x = -14 * sc; stationGroup.add(dockPortMesh);
     var zoneGeo = new THREE.SphereGeometry(state.effectiveDockR, 24, 16);
@@ -293,8 +261,8 @@
       } else { thrustArrow.visible = false; }
     }
     var p0 = state.shipPos.clone();
-    var p1 = p0.clone().addScaledVector(futureVel, STEP_DURATION);
-    var p2 = p1.clone().addScaledVector(futureVel, STEP_DURATION);
+    var p1 = p0.clone().addScaledVector(futureVel, 3.0);
+    var p2 = p1.clone().addScaledVector(futureVel, 3.0);
     var geom = new THREE.BufferGeometry().setFromPoints([p0, p1, p2]);
     var mat = new THREE.LineDashedMaterial({ color: 0xffb84d, dashSize: 4, gapSize: 3 });
     previewLine = new THREE.Line(geom, mat);
@@ -311,15 +279,20 @@
     scene.add(trailLine);
   }
 
-  function executeStep() {
-    if (state.animating || state.finished || state.docked) return;
+  function simulateStep(dt) {
+    if (!state.gameActive || state.finished || state.docked) return;
+
+    state.timeElapsed += dt;
+    hudStep.textContent = state.timeElapsed.toFixed(1);
+
     var rawThrust = parseFloat(sThrust.value) || 0;
-    var dv = getPlannedDeltaV();
-    var fuelCost = rawThrust * selectedShip.fuelMult;
+    var dv = getPlannedDeltaV().multiplyScalar(dt);
+    var fuelCost = rawThrust * selectedShip.fuelMult * dt * 0.5;
     if (fuelCost > state.fuel) { var ratio = state.fuel / fuelCost; dv.multiplyScalar(ratio); fuelCost = state.fuel; }
     state.fuel = Math.max(0, state.fuel - fuelCost);
     state.shipVel.add(dv);
-    state.stepCount++;
+    state.shipPos.addScaledVector(state.shipVel, dt);
+
     if (state.shipVel.length() > 0.2) {
       var targetPoint = state.shipPos.clone().add(state.shipVel);
       var m = new THREE.Matrix4(); m.lookAt(targetPoint, state.shipPos, new THREE.Vector3(0, 1, 0));
@@ -327,74 +300,61 @@
       var rotY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
       shipGroup.quaternion.copy(q).multiply(rotY);
     }
-    state.animating = true;
-    btnStep.disabled = true; btnBrake.disabled = true; btnAim.disabled = true;
-    hudStatus.textContent = 'полёт этапа...'; hudStatus.style.color = '#4da6ff';
-    if (flameMesh) flameMesh.visible = dv.length() > 0.1;
-    var startTime = performance.now();
-    var startPos = state.shipPos.clone();
-    var startStationRotY = stationGroup.rotation.y;
-    var hazardStartPositions = state.hazards.map(function (h) { return h.mesh.position.clone(); });
-    function animateStep(now) {
-      if (screenGame.classList.contains('hidden')) return;
-      var elapsed = (now - startTime) / 1000;
-      var alpha = Math.min(1, elapsed / ANIM_DURATION);
-      var simTime = alpha * STEP_DURATION;
-      state.shipPos.copy(startPos).addScaledVector(state.shipVel, simTime);
-      shipGroup.position.copy(state.shipPos);
-      if (selectedMission.spinEmergency) { stationGroup.rotation.y = startStationRotY + simTime * 0.45; }
-      for (var i = 0; i < state.hazards.length; i++) {
-        var h = state.hazards[i];
-        h.mesh.position.copy(hazardStartPositions[i]).addScaledVector(h.vel, simTime);
-        h.mesh.rotation.x += 0.02; h.mesh.rotation.y += 0.03;
-      }
-      if (checkCollisionsAndDocking(alpha === 1)) { state.animating = false; if (flameMesh) flameMesh.visible = false; return; }
-      updateHud();
-      if (alpha < 1) { requestAnimationFrame(animateStep); }
-      else {
-        state.animating = false; if (flameMesh) flameMesh.visible = false;
-        state.trailPoints.push(state.shipPos.clone()); updateTrailLine();
-        btnStep.disabled = false; btnBrake.disabled = false; btnAim.disabled = false;
-        hudStatus.textContent = 'планирование'; hudStatus.style.color = '';
-        updateTrajectoryPreview(); updateHud();
-      }
+
+    if (flameMesh) flameMesh.visible = rawThrust > 0.1;
+
+    if (selectedMission.spinEmergency) {
+      stationGroup.rotation.y += dt * 0.45;
     }
-    requestAnimationFrame(animateStep);
+
+    for (var i = 0; i < state.hazards.length; i++) {
+      var h = state.hazards[i];
+      h.mesh.position.addScaledVector(h.vel, dt);
+      h.mesh.rotation.x += 0.5 * dt; h.mesh.rotation.y += 0.7 * dt;
+    }
+
+    shipGroup.position.copy(state.shipPos);
+    updateTrailLine();
+    updateHud();
+    checkCollisionsAndDocking();
+    updateTrajectoryPreview();
   }
 
-  function checkCollisionsAndDocking(isEndOfStep) {
+  function checkCollisionsAndDocking() {
     var dist = state.shipPos.distanceTo(state.stationPos);
     var spd = state.shipVel.length();
     if (dist < state.minDist) state.minDist = dist;
+
     for (var i = 0; i < state.hazards.length; i++) {
       var h = state.hazards[i];
       if (state.shipPos.distanceTo(h.mesh.position) < h.r + 3.5) {
         finishMission(false, h.isAsteroid ? 'Столкновение с 3D-астероидом!' : 'Удар о космический мусор!');
-        return true;
+        return;
       }
     }
+
     if (dist <= state.effectiveDockR && spd <= selectedMission.maxSpeed) {
       if (selectedMission.spinEmergency && dockPortMesh) {
         var portWorldPos = new THREE.Vector3(); dockPortMesh.getWorldPosition(portWorldPos);
         var dirToShip = state.shipPos.clone().sub(state.stationPos).normalize();
         var dirToPort = portWorldPos.sub(state.stationPos).normalize();
         if (dirToShip.dot(dirToPort) < 0.35) {
-          if (dist < 14) { finishMission(false, 'Удар о вращающийся корпус! Заходите строго со стороны зелёного порта.'); return true; }
-          return false;
+          if (dist < 14) { finishMission(false, 'Удар о вращающийся корпус! Заходите строго со стороны зелёного порта.'); return; }
+          return;
         }
       }
       state.docked = true;
       finishMission(true, 'Идеальная 3D-стыковка! Скорость касания ' + spd.toFixed(1) + ' м/с.');
-      return true;
+      return;
     }
-    if (dist < 12 && spd > selectedMission.maxSpeed) { finishMission(false, 'Слишком высокая скорость (' + spd.toFixed(1) + ' м/с) при сближении!'); return true; }
-    if (dist > 550) { finishMission(false, 'Корабль ушёл за пределы орбитального сектора.'); return true; }
-    if (isEndOfStep && state.fuel <= 0.1 && spd < 0.5 && dist > state.effectiveDockR) { finishMission(false, 'Топливо исчерпано, корабль дрейфует вдали от станции.'); return true; }
-    return false;
+
+    if (dist < 12 && spd > selectedMission.maxSpeed) { finishMission(false, 'Слишком высокая скорость (' + spd.toFixed(1) + ' м/с) при сближении!'); return; }
+    if (dist > 550) { finishMission(false, 'Корабль ушёл за пределы орбитального сектора.'); return; }
+    if (state.fuel <= 0.1 && spd < 0.5 && dist > state.effectiveDockR) { finishMission(false, 'Топливо исчерпано, корабль дрейфует вдали от станции.'); return; }
   }
 
   function finishMission(ok, reason) {
-    state.finished = true; btnStep.disabled = true; btnBrake.disabled = true; btnAim.disabled = true;
+    state.gameActive = false; state.finished = true;
     hudStatus.textContent = ok ? 'стыковка!' : 'провал';
     hudStatus.style.color = ok ? '#4cd964' : '#ff4d4d';
     msgEl.className = 'msg show ' + (ok ? 'ok' : 'err'); msgEl.textContent = reason;
@@ -403,7 +363,7 @@
     document.getElementById('result-icon').textContent = ok ? '✓' : '✕';
     document.getElementById('result-title').textContent = ok ? 'Стыковка выполнена' : 'Миссия провалена';
     document.getElementById('result-reason').textContent = reason;
-    document.getElementById('res-steps').textContent = state.stepCount;
+    document.getElementById('res-steps').textContent = state.timeElapsed.toFixed(1) + ' с';
     document.getElementById('res-fuel').textContent = state.fuel.toFixed(1);
     document.getElementById('res-mindist').textContent = state.minDist.toFixed(1) + ' м';
     document.getElementById('res-endspeed').textContent = state.shipVel.length().toFixed(1) + ' м/с';
@@ -413,7 +373,6 @@
   function updateHud() {
     var dist = state.shipPos.distanceTo(state.stationPos);
     var spd = state.shipVel.length();
-    hudStep.textContent = state.stepCount;
     hudDist.textContent = dist.toFixed(1);
     hudSpeed.textContent = spd.toFixed(1);
     hudDy.textContent = (state.shipPos.y - state.stationPos.y).toFixed(1);
@@ -425,11 +384,11 @@
   function syncSliders() {
     var effThrust = (parseFloat(sThrust.value) * selectedShip.thrustEfficiency).toFixed(1);
     vThrust.textContent = effThrust + ' м/с'; vYaw.textContent = sYaw.value + '°'; vPitch.textContent = sPitch.value + '°';
-    if (!state.animating && !state.finished) updateTrajectoryPreview();
+    if (!state.finished) updateTrajectoryPreview();
   }
 
   function aimAtStation() {
-    if (state.animating || state.finished) return;
+    if (state.finished) return;
     var targetPos = state.stationPos.clone();
     if (selectedMission.spinEmergency && dockPortMesh) {
       dockPortMesh.getWorldPosition(targetPos);
@@ -453,7 +412,7 @@
   }
 
   function resetGame() {
-    state.stepCount = 0; state.animating = false; state.finished = false; state.docked = false;
+    state.timeElapsed = 0; state.gameActive = true; state.finished = false; state.docked = false;
     state.maxFuel = selectedMission.fuel + (selectedShip.bonusFuel || 0);
     state.fuel = state.maxFuel;
     state.effectiveDockR = Math.max(14, selectedMission.dockR + (selectedStation.dockBonus || 0));
@@ -466,23 +425,32 @@
     sThrust.value = 6; sYaw.value = 0; sPitch.value = 0; syncSliders();
     camOrbit.target.copy(state.shipPos); camOrbit.theta = -2.4; camOrbit.phi = 1.15; camOrbit.radius = 85;
     applyCameraTransform();
-    btnStep.disabled = false; btnBrake.disabled = false; btnAim.disabled = false;
     msgEl.className = 'msg'; overlayEl.classList.remove('show');
-    hudStatus.textContent = 'планирование'; hudStatus.style.color = '';
+    hudStatus.textContent = 'в полёте'; hudStatus.style.color = '';
     document.getElementById('mission-name').textContent = selectedShip.name + ' • ' + selectedMission.name;
     updateHud();
   }
 
   function renderLoop() {
     requestAnimationFrame(renderLoop);
-    if (screenGame.classList.contains('hidden') || !renderer) return;
-    if (!selectedMission.spinEmergency) { stationGroup.rotation.x += 0.003; }
-    var desiredTarget = state.camMode === 'ship' ? state.shipPos : state.stationPos;
-    camOrbit.target.lerp(desiredTarget, 0.15);
-    applyCameraTransform();
-    renderer.render(scene, camera);
+    var now = performance.now();
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.1) dt = 0.1; // Ограничиваем шаг симуляции
+
+    if (!screenGame.classList.contains('hidden') && renderer) {
+      simulateStep(dt);
+      
+      if (!selectedMission.spinEmergency) { stationGroup.rotation.x += dt * 0.3; }
+      
+      var desiredTarget = state.camMode === 'ship' ? state.shipPos : state.stationPos;
+      camOrbit.target.lerp(desiredTarget, 0.15);
+      applyCameraTransform();
+      renderer.render(scene, camera);
+    }
   }
 
+  // === СОБЫТИЯ ===
   btnLaunch.addEventListener('click', openGameScreen);
   btnBack.addEventListener('click', openSetupScreen);
   document.getElementById('res-menu').addEventListener('click', openSetupScreen);
@@ -491,7 +459,18 @@
   sYaw.addEventListener('input', syncSliders);
   sPitch.addEventListener('input', syncSliders);
   btnAim.addEventListener('click', aimAtStation);
-  btnStep.addEventListener('click', executeStep);
+  
+  btnStartGame.addEventListener('click', function () {
+    rulesOverlay.classList.remove('show');
+    state.gameActive = true;
+    lastTime = performance.now();
+  });
+
+  btnHelp.addEventListener('click', function () {
+    rulesOverlay.classList.add('show');
+    state.gameActive = false;
+  });
+
   btnBrake.addEventListener('click', function () {
     var spd = state.shipVel.length();
     if (spd < 0.5) { sThrust.value = 0; }
@@ -504,6 +483,7 @@
     }
     syncSliders();
   });
+  
   btnReset.addEventListener('click', resetGame);
   btnCam.addEventListener('click', function () {
     state.camMode = state.camMode === 'ship' ? 'station' : 'ship';
