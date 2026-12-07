@@ -9,26 +9,16 @@
 </head>
 <body>
   <div id="app">
+    <!-- ЭКРАН 1: ВЫБОР -->
     <div id="screen-setup">
       <header>
         <h1>3D Стыковка на орбите</h1>
         <p class="disclaimer">Выберите технику и миссию перед стартом.</p>
       </header>
 
-      <div class="panel">
-        <h2>1. Космический корабль</h2>
-        <div id="ship-list" class="select-grid"></div>
-      </div>
-
-      <div class="panel">
-        <h2>2. Орбитальная станция</h2>
-        <div id="station-list" class="select-grid"></div>
-      </div>
-
-      <div class="panel">
-        <h2>3. Миссия</h2>
-        <div id="mission-list" class="select-grid"></div>
-      </div>
+      <div class="panel"><h2>1. Космический корабль</h2><div id="ship-list" class="select-grid"></div></div>
+      <div class="panel"><h2>2. Орбитальная станция</h2><div id="station-list" class="select-grid"></div></div>
+      <div class="panel"><h2>3. Миссия</h2><div id="mission-list" class="select-grid"></div></div>
 
       <div class="summary-bar" id="setup-summary"></div>
       <div id="setup-err" class="msg"></div>
@@ -36,26 +26,47 @@
       <button id="btn-launch" class="primary launch-btn">🚀 Перейти к игре</button>
     </div>
 
+    <!-- ЭКРАН 2: ИГРА -->
     <div id="screen-game" class="hidden">
       <div class="mission-bar">
         <button id="btn-back" class="back-btn">← К выбору</button>
         <div class="mission-info">
           <b id="mission-name">Штатная стыковка</b>
-          <span>Этап: <b id="hud-step">0</b></span>
+          <span>Время: <b id="hud-step">0.0</b> с</span>
         </div>
       </div>
 
       <div class="canvas-wrap">
         <div id="scene-3d"></div>
         <button id="btn-cam" class="cam-toggle">🎥 Вид: Корабль</button>
+        <button id="btn-help" class="help-toggle">❓ Правила</button>
 
+        <!-- МОДАЛЬНОЕ ОКНО С ПРАВИЛАМИ -->
+        <div id="rules-overlay" class="result-overlay show">
+          <div class="result-card" style="max-width: 400px; text-align: left;">
+            <h3 style="color: var(--accent); text-align: center; font-size: 1.2rem; margin-top: 0;">Добро пожаловать на орбиту!</h3>
+            <p style="font-size: 0.85rem; line-height: 1.5; color: var(--text);">
+              Ваша задача — <b>состыковать корабль</b> с орбитальной станцией.<br><br>
+              <b>Как играть:</b><br>
+              • Корабль находится <b>в постоянном движении</b>.<br>
+              • Используйте ползунки <b>Тяга, Курс, Тангаж</b>, чтобы подруливать на лету.<br>
+              • Жёлтая линия показывает прогноз вашего пути.<br>
+              • Станция, мусор и астероиды тоже движутся!<br>
+              • Скорость при касании не должна превышать лимит миссии.<br><br>
+              <b>Совет:</b> Нажмите «Автопилот» для точной наводки.
+            </p>
+            <button id="btn-start-game" class="primary" style="width: 100%; margin-top: 10px; min-height: 48px;">Понятно, в бой!</button>
+          </div>
+        </div>
+
+        <!-- ОКНО РЕЗУЛЬТАТА -->
         <div id="result-overlay" class="result-overlay">
           <div class="result-card ok">
             <div id="result-icon" class="result-icon">✓</div>
             <h3 id="result-title">Стыковка выполнена</h3>
             <p id="result-reason" class="result-reason">Корабль пристыкован.</p>
             <div class="result-stats">
-              <div><span>Этапов:</span> <b id="res-steps">0</b></div>
+              <div><span>Время:</span> <b id="res-steps">0</b></div>
               <div><span>Топливо:</span> <b id="res-fuel">100</b></div>
               <div><span>Мин. дистанция:</span> <b id="res-mindist">0.0</b></div>
               <div><span>Скорость:</span> <b id="res-endspeed">0.0</b></div>
@@ -73,7 +84,7 @@
         <div>Скорость: <b id="hud-speed">0.0</b> м/с</div>
         <div>Высота (Y): <b id="hud-dy">0.0</b></div>
         <div>Бок (Z): <b id="hud-dz">0.0</b></div>
-        <div>Статус: <b id="hud-status">планирование</b></div>
+        <div>Статус: <b id="hud-status">в полёте</b></div>
       </div>
 
       <div class="fuel">
@@ -85,8 +96,8 @@
 
       <div class="panel">
         <div class="panel-head">
-          <h2>Манёвр (1 этап = 3 сек)</h2>
-          <button id="btn-aim" class="aim-btn">🎯 Навести на станцию</button>
+          <h2>Управление тягой</h2>
+          <button id="btn-aim" class="aim-btn">🎯 Автопилот</button>
         </div>
 
         <div class="slider-row">
@@ -94,13 +105,11 @@
           <input id="s-thrust" type="range" min="0" max="15" step="1" value="6">
           <div class="val" id="v-thrust">6.0 м/с</div>
         </div>
-
         <div class="slider-row">
           <label for="s-yaw">Курс (влево/вправо)</label>
           <input id="s-yaw" type="range" min="-180" max="180" step="5" value="0">
           <div class="val" id="v-yaw">0°</div>
         </div>
-
         <div class="slider-row">
           <label for="s-pitch">Тангаж (вверх/вниз)</label>
           <input id="s-pitch" type="range" min="-90" max="90" step="5" value="0">
@@ -108,11 +117,10 @@
         </div>
 
         <div class="buttons">
-          <button id="btn-step" class="primary">▶ Выполнить этап</button>
           <button id="btn-brake" class="warn-btn">🛑 Торможение</button>
           <button id="btn-reset">⟲ Сброс</button>
         </div>
-        <p class="hint-small">Крутите 3D-камеру пальцем. Жёлтая линия — прогноз пути.</p>
+        <p class="hint-small">Корабль движется постоянно. Подруливайте на лету!</p>
       </div>
     </div>
   </div>
