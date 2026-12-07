@@ -440,9 +440,7 @@
 
     if (!screenGame.classList.contains('hidden') && renderer) {
       simulateStep(dt);
-      
       if (!selectedMission.spinEmergency) { stationGroup.rotation.x += dt * 0.3; }
-      
       var desiredTarget = state.camMode === 'ship' ? state.shipPos : state.stationPos;
       camOrbit.target.lerp(desiredTarget, 0.15);
       applyCameraTransform();
@@ -458,7 +456,7 @@
   sYaw.addEventListener('input', syncSliders);
   sPitch.addEventListener('input', syncSliders);
   btnAim.addEventListener('click', aimAtStation);
-  
+
   btnStartGame.addEventListener('click', function () {
     rulesOverlay.classList.remove('show');
     state.gameActive = true;
@@ -482,7 +480,7 @@
     }
     syncSliders();
   });
-  
+
   btnReset.addEventListener('click', resetGame);
   btnCam.addEventListener('click', function () {
     state.camMode = state.camMode === 'ship' ? 'station' : 'ship';
