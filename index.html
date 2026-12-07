@@ -14,14 +14,11 @@
         <h1>3D Стыковка на орбите</h1>
         <p class="disclaimer">Выберите технику и миссию перед стартом.</p>
       </header>
-
       <div class="panel"><h2>1. Космический корабль</h2><div id="ship-list" class="select-grid"></div></div>
       <div class="panel"><h2>2. Орбитальная станция</h2><div id="station-list" class="select-grid"></div></div>
       <div class="panel"><h2>3. Миссия</h2><div id="mission-list" class="select-grid"></div></div>
-
       <div class="summary-bar" id="setup-summary"></div>
       <div id="setup-err" class="msg"></div>
-
       <button id="btn-launch" class="primary launch-btn">🚀 Перейти к игре</button>
     </div>
 
@@ -33,12 +30,10 @@
           <span>Время: <b id="hud-step">0.0</b> с</span>
         </div>
       </div>
-
       <div class="canvas-wrap">
         <div id="scene-3d"></div>
         <button id="btn-cam" class="cam-toggle">🎥 Вид: Корабль</button>
         <button id="btn-help" class="help-toggle">❓ Правила</button>
-
         <div id="rules-overlay" class="result-overlay">
           <div class="result-card" style="max-width: 400px; text-align: left;">
             <h3 style="color: var(--accent); text-align: center; font-size: 1.2rem; margin-top: 0;">Добро пожаловать!</h3>
@@ -53,7 +48,6 @@
             <button id="btn-start-game" class="primary" style="width: 100%; margin-top: 10px; min-height: 48px;">Понятно, в бой!</button>
           </div>
         </div>
-
         <div id="result-overlay" class="result-overlay">
           <div class="result-card ok">
             <div id="result-icon" class="result-icon">✓</div>
@@ -72,7 +66,6 @@
           </div>
         </div>
       </div>
-
       <div class="hud">
         <div>Дистанция: <b id="hud-dist">0.0</b> м</div>
         <div>Скорость: <b id="hud-speed">0.0</b> м/с</div>
@@ -80,20 +73,16 @@
         <div>Бок (Z): <b id="hud-dz">0.0</b></div>
         <div>Статус: <b id="hud-status">в полёте</b></div>
       </div>
-
       <div class="fuel">
         <div class="fuel-label">Топливо: <b id="fuel-num">100.0 / 100</b></div>
         <div class="fuel-bar"><div id="fuel-fill" class="fuel-fill"></div></div>
       </div>
-
       <div id="msg" class="msg"></div>
-
       <div class="panel">
         <div class="panel-head">
           <h2>Управление тягой</h2>
           <button id="btn-aim" class="aim-btn">🎯 Автопилот</button>
         </div>
-
         <div class="slider-row">
           <label for="s-thrust">Тяга (ΔV)</label>
           <input id="s-thrust" type="range" min="0" max="15" step="1" value="6">
@@ -109,7 +98,6 @@
           <input id="s-pitch" type="range" min="-90" max="90" step="5" value="0">
           <div class="val" id="v-pitch">0°</div>
         </div>
-
         <div class="buttons">
           <button id="btn-brake" class="warn-btn">🛑 Торможение</button>
           <button id="btn-reset">⟲ Сброс</button>
