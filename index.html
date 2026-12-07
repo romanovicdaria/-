@@ -6,47 +6,49 @@
   <title>3D Стыковка с орбитальной станцией</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cloudflare.com"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://jsdelivr.net"><\/script>');
+    }
+  </script>
 </head>
 <body>
   <div id="app">
 
-    <!-- ========================================== -->
-    <!-- ЭКРАН 1: ВЫБОР МИССИИ, СТАНЦИИ И КОРАБЛЯ   -->
-    <!-- ========================================== -->
+    <!-- ЭТАП 1: ВЫБОР ПАРАМЕТРОВ -->
     <div id="screen-setup">
       <header>
         <h1>3D Стыковка на орбите</h1>
-        <p class="disclaimer">Подготовка к полёту. Выберите параметры экспедиции.</p>
+        <p class="disclaimer">Выберите технику и миссию перед стартом.</p>
       </header>
 
       <div class="panel">
-        <h2>1. Выберите миссию</h2>
-        <div id="mission-list" class="select-grid"></div>
+        <h2>1. Космический корабль</h2>
+        <div id="ship-list" class="select-grid"></div>
       </div>
 
       <div class="panel">
-        <h2>2. Выберите орбитальную станцию</h2>
+        <h2>2. Орбитальная станция</h2>
         <div id="station-list" class="select-grid"></div>
       </div>
 
       <div class="panel">
-        <h2>3. Выберите космический корабль</h2>
-        <div id="ship-list" class="select-grid"></div>
+        <h2>3. Миссия</h2>
+        <div id="mission-list" class="select-grid"></div>
       </div>
 
+      <div class="summary-bar" id="setup-summary"></div>
       <div id="setup-err" class="msg"></div>
 
-      <button id="btn-launch" class="primary launch-btn">🚀 Начать полёт</button>
+      <button id="btn-launch" class="primary launch-btn">🚀 Перейти к игре</button>
     </div>
 
-    <!-- ========================================== -->
-    <!-- ЭКРАН 2: ПОШАГОВЫЙ 3D-СИМУЛЯТОР            -->
-    <!-- ========================================== -->
+    <!-- ЭТАП 2: 3D-СИМУЛЯТОР -->
     <div id="screen-game" class="hidden">
       <div class="mission-bar">
-        <button id="btn-back" class="back-btn">← В меню</button>
+        <button id="btn-back" class="back-btn">← К выбору</button>
         <div class="mission-info">
-          <b id="mission-name">Свободный полёт</b>
+          <b id="mission-name">Штатная стыковка</b>
           <span>Этап: <b id="hud-step">0</b></span>
         </div>
       </div>
@@ -55,7 +57,6 @@
         <div id="scene-3d"></div>
         <button id="btn-cam" class="cam-toggle">🎥 Вид: Корабль</button>
 
-        <!-- Экран результата -->
         <div id="result-overlay" class="result-overlay">
           <div class="result-card ok">
             <div id="result-icon" class="result-icon">✓</div>
@@ -69,13 +70,12 @@
             </div>
             <div class="result-actions">
               <button id="res-retry" class="primary">⟲ Заново</button>
-              <button id="res-menu">В меню</button>
+              <button id="res-menu">К выбору</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Телеметрия -->
       <div class="hud">
         <div>Дистанция: <b id="hud-dist">0.0</b> м</div>
         <div>Скорость: <b id="hud-speed">0.0</b> м/с</div>
@@ -91,14 +91,16 @@
 
       <div id="msg" class="msg"></div>
 
-      <!-- Панель пошагового управления -->
       <div class="panel">
-        <h2>Параметры манёвра (1 этап = 3 сек)</h2>
+        <div class="panel-head">
+          <h2>Манёвр (1 этап = 3 сек)</h2>
+          <button id="btn-aim" class="aim-btn">🎯 Навести на станцию</button>
+        </div>
 
         <div class="slider-row">
           <label for="s-thrust">Тяга (ΔV)</label>
           <input id="s-thrust" type="range" min="0" max="15" step="1" value="6">
-          <div class="val" id="v-thrust">6 м/с</div>
+          <div class="val" id="v-thrust">6.0 м/с</div>
         </div>
 
         <div class="slider-row">
@@ -118,7 +120,7 @@
           <button id="btn-brake" class="warn-btn">🛑 Торможение</button>
           <button id="btn-reset">⟲ Сброс</button>
         </div>
-        <p class="hint-small">Вращайте 3D-камеру пальцем. Жёлтая линия — прогноз траектории.</p>
+        <p class="hint-small">Крутите 3D-камеру пальцем. Жёлтая линия — прогноз пути.</p>
       </div>
     </div>
 
