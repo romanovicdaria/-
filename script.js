@@ -2,24 +2,24 @@
   'use strict';
 
   var SHIPS = [
-    { id: 'soyuz', name: '«Союз МС»', desc: 'Сбалансированный транспортный корабль. Стандартная тяга и расход.', color: 0xa3e2b3, fuelMult: 0.8, thrustEfficiency: 1.0, bonusFuel: 0 },
-    { id: 'dragon', name: 'Crew Dragon', desc: 'Маневренный аппарат с экономичными двигателями (-15% расхода топлива).', color: 0xffffff, fuelMult: 0.68, thrustEfficiency: 1.05, bonusFuel: 0 },
-    { id: 'orion', name: '«Орион» (Orion)', desc: 'Тяжёлый корабль дальнего космоса (+20 ед. топлива, масса снижает тягу на 10%).', color: 0xd4af37, fuelMult: 0.85, thrustEfficiency: 0.9, bonusFuel: 20 },
-    { id: 'progress', name: 'Грузовой «Прогресс»', desc: 'Высокая инерция (-25% к эффективности импульса). Тормозите заранее!', color: 0x94a3b8, fuelMult: 0.75, thrustEfficiency: 0.75, bonusFuel: 10 }
+    { id: 'soyuz', name: '«Союз МС»', desc: 'Сбалансированный транспортный корабль.', color: 0xa3e2b3, fuelMult: 0.8, thrustEfficiency: 1.0, bonusFuel: 0 },
+    { id: 'dragon', name: 'Crew Dragon', desc: 'Маневренный аппарат с экономичными двигателями.', color: 0xffffff, fuelMult: 0.68, thrustEfficiency: 1.05, bonusFuel: 0 },
+    { id: 'orion', name: '«Орион» (Orion)', desc: 'Тяжёлый корабль дальнего космоса (+20 топлива).', color: 0xd4af37, fuelMult: 0.85, thrustEfficiency: 0.9, bonusFuel: 20 },
+    { id: 'progress', name: 'Грузовой «Прогресс»', desc: 'Высокая инерция (-25% к эффективности).', color: 0x94a3b8, fuelMult: 0.75, thrustEfficiency: 0.75, bonusFuel: 10 }
   ];
 
   var STATIONS = [
-    { id: 'iss', name: 'МКС', desc: 'Крупный комплекс с широкими батареями. Хороший обзор порта.', scale: 1.0, color: 0xffb84d, dockBonus: 0 },
-    { id: 'mir', name: 'Станция «Мир»', desc: 'Крестообразный комплекс с четырьмя блоками солнечных панелей.', scale: 0.85, color: 0xd6e6ff, dockBonus: -2 },
-    { id: 'gateway', name: 'Лунная Gateway', desc: 'Компактный окололунный форпост. Уменьшенный радиус захвата (-5 м).', scale: 0.7, color: 0x7dd3fc, dockBonus: -5 },
-    { id: 'zarya', name: 'Блок «Заря»', desc: 'Одиночный базовый модуль. Отлично подходит для тренировки.', scale: 0.75, color: 0xa3e2b3, dockBonus: 2 }
+    { id: 'iss', name: 'МКС', desc: 'Крупный комплекс с широкими батареями.', scale: 1.0, color: 0xffb84d, dockBonus: 0 },
+    { id: 'mir', name: 'Станция «Мир»', desc: 'Крестообразный комплекс.', scale: 0.85, color: 0xd6e6ff, dockBonus: -2 },
+    { id: 'gateway', name: 'Лунная Gateway', desc: 'Компактный форпост (-5 м).', scale: 0.7, color: 0x7dd3fc, dockBonus: -5 },
+    { id: 'zarya', name: 'Блок «Заря»', desc: 'Одиночный базовый модуль.', scale: 0.75, color: 0xa3e2b3, dockBonus: 2 }
   ];
 
   var MISSIONS = [
-    { id: 'free', name: 'Штатная стыковка', desc: 'Спокойное сближение. Макс. скорость: 18 м/с. Топливо: 100.', start: { x: -160, y: 20, z: 30 }, fuel: 100, dockR: 28, maxSpeed: 18, debris: 12, asteroids: 5, spinEmergency: false },
-    { id: 'rbar', name: 'Подход сверху (R-bar)', desc: 'Спуск сверху с боковым смещением. Макс. скорость: 15 м/с.', start: { x: 20, y: 150, z: -40 }, fuel: 100, dockR: 25, maxSpeed: 15, debris: 15, asteroids: 6, spinEmergency: false },
-    { id: 'vbartight', name: 'Сквозь пояс обломков', desc: 'Дальний старт среди астероидов. Макс. скорость: 12 м/с. Топливо: 90.', start: { x: -200, y: -50, z: 80 }, fuel: 90, dockR: 24, maxSpeed: 12, debris: 22, asteroids: 9, spinEmergency: false },
-    { id: 'emergency', name: 'Аварийная стабилизация', desc: 'Станция вращается из-за сбоя! Заходите строго со стороны порта (≤14 м/с).', start: { x: -150, y: 40, z: -30 }, fuel: 110, dockR: 26, maxSpeed: 14, debris: 10, asteroids: 4, spinEmergency: true }
+    { id: 'free', name: 'Штатная стыковка', desc: 'Спокойное сближение. Макс. скорость: 18 м/с.', start: { x: -160, y: 20, z: 30 }, fuel: 100, dockR: 28, maxSpeed: 18, debris: 12, asteroids: 5, spinEmergency: false },
+    { id: 'rbar', name: 'Подход сверху (R-bar)', desc: 'Спуск сверху. Макс. скорость: 15 м/с.', start: { x: 20, y: 150, z: -40 }, fuel: 100, dockR: 25, maxSpeed: 15, debris: 15, asteroids: 6, spinEmergency: false },
+    { id: 'vbartight', name: 'Сквозь пояс обломков', desc: 'Дальний старт. Макс. скорость: 12 м/с.', start: { x: -200, y: -50, z: 80 }, fuel: 90, dockR: 24, maxSpeed: 12, debris: 22, asteroids: 9, spinEmergency: false },
+    { id: 'emergency', name: 'Аварийная стабилизация', desc: 'Станция вращается! Заходите со стороны порта (≤14 м/с).', start: { x: -150, y: 40, z: -30 }, fuel: 110, dockR: 26, maxSpeed: 14, debris: 10, asteroids: 4, spinEmergency: true }
   ];
 
   var screenSetup = document.getElementById('screen-setup');
@@ -93,13 +93,13 @@
   }
 
   function openGameScreen() {
-    if (typeof THREE === 'undefined') { setupErr.className = 'msg show err'; setupErr.textContent = 'Не удалось загрузить 3D-движок Three.js.'; return; }
+    if (typeof THREE === 'undefined') { setupErr.className = 'msg show err'; setupErr.textContent = 'Не удалось загрузить 3D-движок.'; return; }
     setupErr.className = 'msg'; screenSetup.classList.add('hidden'); screenGame.classList.remove('hidden');
     if (!state.initialized3D) { initThreeJS(); state.initialized3D = true; }
     resizeRenderer();
     resetGame();
-    rulesOverlay.classList.add('show'); // Показываем правила при старте
-    state.gameActive = false; // Пауза
+    rulesOverlay.classList.add('show');
+    state.gameActive = false;
   }
 
   function openSetupScreen() {
@@ -436,7 +436,7 @@
     var now = performance.now();
     var dt = (now - lastTime) / 1000;
     lastTime = now;
-    if (dt > 0.1) dt = 0.1; // Ограничиваем шаг симуляции
+    if (dt > 0.1) dt = 0.1;
 
     if (!screenGame.classList.contains('hidden') && renderer) {
       simulateStep(dt);
