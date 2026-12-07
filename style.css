@@ -85,7 +85,6 @@ header h1 {
   border-radius: 8px;
 }
 
-/* Карточки выбора на 1-м экране */
 .select-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -94,7 +93,7 @@ header h1 {
 
 @media (min-width: 560px) {
   .select-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -154,7 +153,6 @@ header h1 {
   letter-spacing: 0.3px;
 }
 
-/* Верхняя панель 2-го экрана */
 .mission-bar {
   display: flex;
   align-items: center;
@@ -187,7 +185,6 @@ header h1 {
 }
 .mission-info b { color: var(--text); }
 
-/* 3D Сцена */
 .canvas-wrap {
   position: relative;
   width: 100%;
@@ -276,7 +273,6 @@ button.primary { background: var(--accent); color: #04101f; }
 button.warn-btn { background: rgba(255, 184, 77, 0.18); border: 1px solid rgba(255, 184, 77, 0.45); color: var(--warn); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* Экран результата */
 .result-overlay {
   position: absolute;
   inset: 0;
