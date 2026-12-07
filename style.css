@@ -63,6 +63,28 @@ header h1 {
   letter-spacing: 0.5px;
 }
 
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.panel-head h2 {
+  margin: 0;
+}
+
+.aim-btn {
+  flex: none;
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  background: rgba(77, 166, 255, 0.16);
+  border: 1px solid rgba(77, 166, 255, 0.45);
+  color: var(--accent);
+  border-radius: 8px;
+}
+
 /* Карточки выбора на 1-м экране */
 .select-grid {
   display: grid;
@@ -109,9 +131,24 @@ header h1 {
   line-height: 1.35;
 }
 
+.summary-bar {
+  margin-top: 12px;
+  background: #121a2b;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.4;
+}
+.summary-bar b {
+  color: var(--text);
+}
+
 .launch-btn {
   width: 100%;
-  margin-top: 14px;
+  margin-top: 10px;
   min-height: 54px;
   font-size: 1rem;
   letter-spacing: 0.3px;
